@@ -1,0 +1,25 @@
+import 'dotenv/config';
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import evaluateRoute from './routes/evaluateRoute.js';
+
+const app = express();
+const port = Number(process.env.PORT) || 3000;
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+app.disable('x-powered-by');
+app.use(express.static(path.resolve(here, '../public')));
+app.use('/api', evaluateRoute);
+app.use((error, _req, res, _next) => {
+  if (error?.code === 'LIMIT_FILE_SIZE') {
+    return res.status(400).json({ success: false, error: { code: 'INVALID_FILE', message: 'Fișierul depășește limita de 5 MB.' } });
+  }
+  if (error?.code === 'LIMIT_UNEXPECTED_FILE' || error?.code === 'UNSUPPORTED_MEDIA_TYPE') {
+    return res.status(400).json({ success: false, error: { code: 'INVALID_FILE', message: 'Format de imagine invalid sau câmp neașteptat.' } });
+  }
+  console.error('Request error:', error);
+  return res.status(500).json({ success: false, error: { code: 'AI_PROVIDER_ERROR', message: 'A apărut o eroare internă. Încearcă din nou.' } });
+});
+
+app.listen(port, () => console.log(`Expression Challenge rulează la http://localhost:${port}`));

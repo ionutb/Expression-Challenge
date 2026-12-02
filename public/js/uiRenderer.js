@@ -1,0 +1,92 @@
+import { GAME_STATES } from './config.js';
+
+const $ = selector => document.querySelector(selector);
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+export class UIRenderer {
+  constructor(engine, adapter, onStart, onEvaluate, onNext, onRestart) {
+    this.engine = engine; this.adapter = adapter;
+    this.root = $('#app');
+    this.roundImages = new Map();
+    this.photoUrls = new Map();
+    this.actions = { onStart, onEvaluate, onNext, onRestart };
+    this.engine.addEventListener('change', event => this.render(event.detail));
+    this.adapter.addEventListener('ready', () => { this.engine.imageReady(); this.render(this.engine.getSnapshot()); });
+    this.root.addEventListener('submit', event => {
+      if (event.target.id !== 'setup-form') return;
+      event.preventDefault();
+      const count = Number($('#player-count').value);
+      const players = Array.from({ length: count }, (_, i) => $(`#player-${i + 1}`).value);
+      try { this.actions.onStart({ players, rounds: Number($('#round-count').value) }); } catch (error) { this.showNotice(error.message); }
+    });
+    this.root.addEventListener('click', event => {
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action === 'evaluate') this.actions.onEvaluate();
+      if (action === 'next') { this.#rememberCurrentPhoto(); this.adapter.reset(); this.actions.onNext(); }
+      if (action === 'restart') { this.#clearPhotos(); this.adapter.reset(); this.actions.onRestart(); }
+      if (action === 'retry') { this.engine.dismissError(); this.render(this.engine.getSnapshot()); }
+    });
+  }
+  showNotice(message) { const el = $('#setup-notice'); if (el) el.textContent = message; }
+  #rememberCurrentPhoto() {
+    const state = this.engine.getSnapshot();
+    const file = this.adapter.image;
+    if (state.state === GAME_STATES.ROUND_RESULT && file) this.roundImages.set(state.round, file);
+  }
+  #photoUrl(round) {
+    if (!this.roundImages.has(round)) return '';
+    if (!this.photoUrls.has(round)) this.photoUrls.set(round, URL.createObjectURL(this.roundImages.get(round)));
+    return this.photoUrls.get(round);
+  }
+  #clearPhotos() {
+    for (const url of this.photoUrls.values()) URL.revokeObjectURL(url);
+    this.photoUrls.clear();
+    this.roundImages.clear();
+  }
+  render(state) {
+    if (state.state === GAME_STATES.IDLE_SETUP) this.renderSetup();
+    else if (state.state === GAME_STATES.ROUND_PROMPT || state.state === GAME_STATES.IMAGE_READY || state.state === GAME_STATES.EVALUATING) this.renderRound(state);
+    else if (state.state === GAME_STATES.ROUND_RESULT) this.renderResult(state);
+    else if (state.state === GAME_STATES.GAME_OVER) this.renderGameOver(state);
+    else if (state.state === GAME_STATES.ERROR_STATE) this.renderError(state);
+  }
+  renderSetup() {
+    this.adapter.reset();
+    const nicknames=['Căpitanul Grimase','Ninja Zâmbet','Maestrul Sprâncenelor','Regina Reacțiilor'];
+    this.root.innerHTML = `<section class="card setup"><div class="setup-sticker" aria-hidden="true">🎭</div><p class="eyebrow">Bun venit la Expression Challenge</p><h1>Arată ce expresie poți face!</h1><p class="intro">Alege-ți echipa, ia-ți o poreclă și arată-ne cele mai haioase fețe!</p><form id="setup-form"><label for="player-count">Număr de jucători</label><select id="player-count">${[1,2,3,4].map(n=>`<option value="${n}">${n} ${n===1?'jucător':'jucători'}</option>`).join('')}</select><div id="player-fields" class="player-fields">${[1,2,3,4].map((n)=>`<label class="player-name player-name-${n} ${n>1?'hidden':''}" for="player-${n}">Porecla jucătorului ${n}<input id="player-${n}" value="${nicknames[n-1]}" placeholder="Alege o poreclă"></label>`).join('')}</div><label for="round-count">Runde pentru fiecare jucător</label><input id="round-count" type="number" min="1" max="20" value="3"><p id="setup-notice" class="notice" role="alert"></p><button class="button primary" type="submit">Începe jocul <span>→</span></button></form></section><footer>Joacă împreună, râdeți împreună.</footer>`;
+    $('#player-count').addEventListener('change', event => {
+      for (let n=1;n<=4;n++) $(`.player-name-${n}`).classList.toggle('hidden', n > Number(event.target.value));
+    });
+  }
+  renderRound(state) {
+    const activeIndex = (state.round - 1) % state.players.length;
+    const displayedRound = Math.ceil(state.round / state.players.length);
+    const board = state.players.map((p,i)=>`<div class="score-chip ${i===activeIndex?'active':''}"><span class="score-mask" aria-hidden="true">🎭</span><span>${escapeHtml(p.name)}</span><strong>${p.score}</strong></div>`).join('');
+    this.root.innerHTML = `<header class="topbar"><a class="brand" href="#" aria-label="Expression Challenge"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><circle class="brand-eye" cx="11" cy="13" r="1.5"/><circle class="brand-eye" cx="21" cy="13" r="1.5"/><path class="brand-smile" d="M10 19c1.5 2.2 3.5 3.3 6 3.3s4.5-1.1 6-3.3"/></svg><span class="brand-name">Expression <strong>Challenge</strong></span></a><span class="top-round">Runda ${displayedRound} din ${state.rounds}</span><span class="top-score">${state.players[activeIndex].score} puncte</span></header><main><div class="scoreboard">${board}</div><section class="card challenge"><p class="eyebrow">RÂNDUL TĂU, ${escapeHtml(state.players[activeIndex].name.toLocaleUpperCase())}</p><p class="round-count">Runda ${displayedRound} <span>·</span> ${state.rounds}</p><p class="scenario-label">PROVOCAREA TA</p><h1 class="scenario-title">${escapeHtml(state.target)}</h1><p class="intro">Intră în rol și arată-ne reacția doar din expresie. Apoi încarcă fotografia.</p><div id="upload"></div>${state.state===GAME_STATES.EVALUATING?'<div class="loading"><span class="spinner"></span>Analizăm expresia…</div>':''}<button class="button primary" data-action="evaluate" ${state.state!==GAME_STATES.IMAGE_READY?'disabled':''}>Evaluează fotografia <span>→</span></button><button class="button text" type="button" data-action="reset-image" ${state.state===GAME_STATES.EVALUATING?'disabled':''}>Alege altă fotografie</button></section></main>`;
+    this.adapter.mount($('#upload'));
+    $('#app').querySelector('[data-action="reset-image"]')?.addEventListener('click', () => { this.adapter.reset(); this.engine.imageChanged(); this.render(this.engine.getSnapshot()); });
+  }
+  renderResult(state) {
+    const r=state.result;
+    const previewUrl=this.adapter.previewUrl;
+    this.root.innerHTML=`<main class="result-page"><section class="card result-card">${r.mocked?'<p style="display:inline-block;padding:7px 11px;border-radius:999px;background:#fff2df;color:#986018;font-size:.7rem;font-weight:800;letter-spacing:.08em">RĂSPUNS SIMULAT · GEMINI DEZACTIVAT</p>':''}<p class="eyebrow">REZULTAT · ${escapeHtml(state.players[(state.round-1)%state.players.length].name.toLocaleUpperCase())}</p>${previewUrl?`<figure class="polaroid"><img src="${escapeHtml(previewUrl)}" alt="Fotografia încărcată pentru expresia ${escapeHtml(r.targetExpression)}"><figcaption>${escapeHtml(r.targetExpression)}</figcaption></figure>`:''}<div class="score-ring ${r.matched?'matched':'close'}"><strong>${r.score}</strong><span>din 100</span></div><h1>${r.matched?'Ai reușit!':'Mai încearcă!'}</h1><p class="intro">Ținta: <strong>${escapeHtml(r.targetExpression)}</strong> · Detectată: <strong>${escapeHtml(r.detectedExpression)}</strong></p><p class="feedback">${escapeHtml(r.feedback)}</p><button class="button primary" data-action="next">${state.round >= state.rounds*state.players.length?'Clasament final':'Următorul jucător'} <span>→</span></button></section></main>`;
+  }
+  renderError(state) {
+    const err=state.error || {};
+    this.root.innerHTML=`<main class="result-page"><section class="card error-card"><div class="error-icon">!</div><p class="eyebrow">NU AM PUTUT EVALUA FOTOGRAFIA</p><h1>Încearcă din nou</h1><p class="intro">${escapeHtml(err.message || 'Verifică fotografia și încearcă din nou.')}</p><button class="button primary" data-action="retry">Înapoi la fotografie <span>↻</span></button></section></main>`;
+  }
+  renderGameOver(state) {
+    const sorted=[...state.players].sort((a,b)=>b.score-a.score);
+    const winner=sorted[0];
+    const galleries=state.players.map(player=>{
+      const memories=player.results.map(result=>{
+        const url=this.#photoUrl(result.round);
+        if(!url)return '';
+        const playerRound=Math.ceil(result.round/state.players.length);
+        return `<figure class="memory-polaroid"><img src="${escapeHtml(url)}" alt="${escapeHtml(result.targetExpression)} — ${escapeHtml(player.name)}"><figcaption><strong>${escapeHtml(result.targetExpression)}</strong><span>Runda ${playerRound} · ${result.score} puncte</span></figcaption></figure>`;
+      }).join('');
+      return `<section class="gallery-group"><header><div><p class="eyebrow">GALERIA JUCĂTORULUI</p><h2>${escapeHtml(player.name)}</h2></div><strong class="gallery-total">${player.score} pct</strong></header><div class="memory-grid">${memories || '<p class="gallery-empty">Nu există fotografii salvate pentru acest jucător.</p>'}</div></section>`;
+    }).join('');
+    this.root.innerHTML=`<main class="final-page"><section class="final-hero"><div class="winner-confetti" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><span class="trophy-mark" aria-hidden="true">🏆</span><p class="eyebrow">JOC ÎNCHEIAT · FELICITĂRI!</p><h1>${escapeHtml(winner.name)}<br><span>este campionul!</span></h1><p class="winner-points">${winner.score} <span>puncte</span></p></section><section class="final-board"><div class="final-section-heading"><div><p class="eyebrow">TOATĂ LUMEA A JUCAT GROZAV</p><h2>Clasamentul final</h2></div><span>${state.rounds} runde · ${state.players.length} ${state.players.length===1?'jucător':'jucători'}</span></div><div class="leaderboard">${sorted.map((p,i)=>`<div class="leader"><span class="rank">${['🥇','🥈','🥉','4'][i]}</span><strong>${escapeHtml(p.name)}</strong><span>${p.score} pct</span></div>`).join('')}</div></section><section class="memories-section"><div class="final-section-heading"><div><p class="eyebrow">MOMENTE DE PĂSTRAT</p><h2>Galeria jocului</h2></div><span>${state.rounds*state.players.length} fotografii</span></div>${galleries}</section><button class="button primary play-again" data-action="restart">Joacă din nou <span>↻</span></button></main>`;
+  }
+}
