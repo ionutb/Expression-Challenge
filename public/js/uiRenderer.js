@@ -11,7 +11,7 @@ export class UIRenderer {
     this.photoUrls = new Map();
     this.actions = { onStart, onEvaluate, onNext, onRestart };
     this.engine.addEventListener('change', event => this.render(event.detail));
-    this.adapter.addEventListener('ready', () => { this.engine.imageReady(); this.render(this.engine.getSnapshot()); });
+    this.adapter.addEventListener('ready', () => this.engine.imageReady());
     this.root.addEventListener('submit', event => {
       if (event.target.id !== 'setup-form') return;
       event.preventDefault();
@@ -24,7 +24,7 @@ export class UIRenderer {
       if (action === 'evaluate') this.actions.onEvaluate();
       if (action === 'next') { this.#rememberCurrentPhoto(); this.adapter.reset(); this.actions.onNext(); }
       if (action === 'restart') { this.#clearPhotos(); this.adapter.reset(); this.actions.onRestart(); }
-      if (action === 'retry') { this.engine.dismissError(); this.render(this.engine.getSnapshot()); }
+      if (action === 'retry') this.engine.dismissError();
     });
   }
   showNotice(message) { const el = $('#setup-notice'); if (el) el.textContent = message; }
@@ -62,9 +62,10 @@ export class UIRenderer {
     const activeIndex = (state.round - 1) % state.players.length;
     const displayedRound = Math.ceil(state.round / state.players.length);
     const board = state.players.map((p,i)=>`<div class="score-chip ${i===activeIndex?'active':''}"><span class="score-mask" aria-hidden="true">🎭</span><span>${escapeHtml(p.name)}</span><strong>${p.score}</strong></div>`).join('');
-    this.root.innerHTML = `<header class="topbar"><a class="brand" href="#" aria-label="Expression Challenge"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><circle class="brand-eye" cx="11" cy="13" r="1.5"/><circle class="brand-eye" cx="21" cy="13" r="1.5"/><path class="brand-smile" d="M10 19c1.5 2.2 3.5 3.3 6 3.3s4.5-1.1 6-3.3"/></svg><span class="brand-name">Expression <strong>Challenge</strong></span></a><span class="top-round">Runda ${displayedRound} din ${state.rounds}</span><span class="top-score">${state.players[activeIndex].score} puncte</span></header><main><div class="scoreboard">${board}</div><section class="card challenge"><p class="eyebrow">RÂNDUL TĂU, ${escapeHtml(state.players[activeIndex].name.toLocaleUpperCase())}</p><p class="round-count">Runda ${displayedRound} <span>·</span> ${state.rounds}</p><p class="scenario-label">PROVOCAREA TA</p><h1 class="scenario-title">${escapeHtml(state.target)}</h1><p class="intro">Intră în rol și arată-ne reacția doar din expresie. Apoi încarcă fotografia.</p><div id="upload"></div>${state.state===GAME_STATES.EVALUATING?'<div class="loading"><span class="spinner"></span>Analizăm expresia…</div>':''}<button class="button primary" data-action="evaluate" ${state.state!==GAME_STATES.IMAGE_READY?'disabled':''}>Evaluează fotografia <span>→</span></button><button class="button text" type="button" data-action="reset-image" ${state.state===GAME_STATES.EVALUATING?'disabled':''}>Alege altă fotografie</button></section></main>`;
+    const isWebcam=this.adapter.mode==='webcam';
+    this.root.innerHTML = `<header class="topbar"><a class="brand" href="#" aria-label="Expression Challenge"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><circle class="brand-eye" cx="11" cy="13" r="1.5"/><circle class="brand-eye" cx="21" cy="13" r="1.5"/><path class="brand-smile" d="M10 19c1.5 2.2 3.5 3.3 6 3.3s4.5-1.1 6-3.3"/></svg><span class="brand-name">Expression <strong>Challenge</strong></span></a><span class="top-round">Runda ${displayedRound} din ${state.rounds}</span><span class="top-score">${state.players[activeIndex].score} puncte</span></header><main><div class="scoreboard">${board}</div><section class="card challenge"><p class="eyebrow">RÂNDUL TĂU, ${escapeHtml(state.players[activeIndex].name.toLocaleUpperCase())}</p><p class="round-count">Runda ${displayedRound} <span>·</span> ${state.rounds}</p><p class="scenario-label">PROVOCAREA TA</p><h1 class="scenario-title">${escapeHtml(state.target)}</h1><p class="intro">Intră în rol și arată-ne reacția doar din expresie. Apoi ${isWebcam?'fă o fotografie cu camera':'încarcă o fotografie de test'}.</p>${!isWebcam?'<p class="test-mode">MOD TEST · ÎNCĂRCARE FIȘIER</p>':''}<div id="upload"></div>${state.state===GAME_STATES.EVALUATING?'<div class="loading"><span class="spinner"></span>Analizăm expresia…</div>':''}<button class="button primary" data-action="evaluate" ${state.state!==GAME_STATES.IMAGE_READY?'disabled':''}>Evaluează fotografia <span>→</span></button><button class="button text" type="button" data-action="reset-image" ${state.state===GAME_STATES.EVALUATING || !this.adapter.image?'disabled':''}>${isWebcam?'Fă altă fotografie':'Alege altă fotografie'}</button></section></main>`;
     this.adapter.mount($('#upload'));
-    $('#app').querySelector('[data-action="reset-image"]')?.addEventListener('click', () => { this.adapter.reset(); this.engine.imageChanged(); this.render(this.engine.getSnapshot()); });
+    $('#app').querySelector('[data-action="reset-image"]')?.addEventListener('click', () => { this.adapter.reset(); this.engine.imageChanged(); });
   }
   renderResult(state) {
     const r=state.result;

@@ -3,6 +3,7 @@ import { ACCEPTED_TYPES, MAX_FILE_BYTES } from '../config.js';
 
 export class FileInputAdapter extends BaseInputAdapter {
   #root; #input; #file = null; #url = null; #onChange;
+  get mode() { return 'file'; }
   mount(container) {
     this.#root = container;
     container.innerHTML = `<input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Alege o fotografie"><div class="drop-zone" tabindex="0" role="button" aria-label="Încarcă o fotografie"><span class="upload-icon" aria-hidden="true">↑</span><strong>Trage fotografia aici</strong><span>sau apasă pentru a selecta un fișier</span><small>JPG, PNG sau WebP · maximum 5 MB</small></div><div class="preview hidden"><img alt="Previzualizarea fotografiei"><button type="button" class="remove-image">Schimbă fotografia</button></div><p class="input-error" role="alert"></p>`;

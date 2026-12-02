@@ -3,6 +3,12 @@ export const GAME_STATES = Object.freeze({
   EVALUATING: 'EVALUATING', ROUND_RESULT: 'ROUND_RESULT', GAME_OVER: 'GAME_OVER', ERROR_STATE: 'ERROR_STATE'
 });
 
+// Webcam is the default source. Add ?input=file to the URL to test static uploads.
+export const WEBCAM_INPUT_ENABLED = true;
+export const INPUT_MODE = new URLSearchParams(window.location.search).get('input') === 'file'
+  ? 'file'
+  : WEBCAM_INPUT_ENABLED ? 'webcam' : 'file';
+
 export const EXPRESSIONS = Object.freeze([
   'Un pirat tocmai a călcat pe o piesă LEGO.',
   'Un astronaut și-a dat seama că a uitat ușa navei deschisă.',

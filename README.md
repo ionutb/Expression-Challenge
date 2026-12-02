@@ -1,6 +1,6 @@
 # Expression Challenge
 
-Aplicație locală pentru un joc de imitare a expresiilor faciale. Interfața folosește doar încărcarea de imagini statice; camera nu este accesată.
+Aplicație locală pentru un joc de imitare a expresiilor faciale. Camera web este sursa implicită; încărcarea de fișiere rămâne disponibilă pentru testare.
 
 ## Pornire
 
@@ -22,3 +22,7 @@ Implicit, `MOCK_AI=true` returnează imediat un rezultat demonstrativ și nu ape
 - Endpoint-ul `POST /api/evaluate` validează multipart-ul, procesează imaginea în memorie cu Sharp și apelează Gemini prin SDK-ul oficial `@google/genai`.
 
 Acceptă JPEG, PNG și WebP de maximum 5 MB. Serverul rotește după EXIF, redimensionează fără mărire în limita 800×800 și convertește la JPEG calitate 80. Pragul de potrivire este 60.
+
+## Cameră web și upload de test
+
+Camera web este activată implicit prin flagul `WEBCAM_INPUT_ENABLED` din `public/js/config.js`. Pentru a testa upload-ul static, deschide aplicația cu `http://localhost:3000/?input=file`. Camera cere permisiune în browser și funcționează pe `localhost` sau într-un context HTTPS. Captura este redusă local la cel mult 1280 px și transmisă prin același contract `File` folosit de adapterul de fișiere.
