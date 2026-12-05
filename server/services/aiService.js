@@ -13,14 +13,29 @@ const schema = {
 
 let client;
 
-function mockEvaluation(targetExpression) {
+const MOCK_SCORE_RANGES = Object.freeze({
+  low: [0, 39],
+  moderate: [40, 59],
+  high: [60, 79],
+  very_high: [80, 99],
+  perfect: [100, 100]
+});
+
+export function isMockAIEnabled() {
+  return process.env.NODE_ENV !== 'production'
+    && (process.env.MOCK_AI || 'true').toLowerCase() === 'true';
+}
+
+function mockEvaluation(targetExpression, mockScoreTier) {
+  const [minimum, maximum] = MOCK_SCORE_RANGES[mockScoreTier] || [0, 100];
+  const score = Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
   return {
     faceDetected: true,
     targetExpression,
     detectedExpression: targetExpression,
-    score: 84,
-    matched: true,
-    feedback: 'Răspuns demonstrativ: expresia țintă a fost identificată cu succes.',
+    score,
+    matched: score >= 60,
+    feedback: `Scor demonstrativ aleatoriu: ${score}/100.`,
     mocked: true
   };
 }
@@ -49,13 +64,8 @@ async function generate(model, prompt, base64Image) {
   });
 }
 
-export async function evaluateExpression({ image, targetExpression, language = 'ro' }) {
-  // Keep the mock convenient for local development, but never silently mock in production.
-  const mockEnabled = process.env.NODE_ENV !== 'production'
-    && (process.env.MOCK_AI || 'true').toLowerCase() === 'true';
-  if (mockEnabled) {
-    return mockEvaluation(targetExpression);
-  }
+export async function evaluateExpression({ image, targetExpression, language = 'ro', mockScoreTier }) {
+  if (isMockAIEnabled()) return mockEvaluation(targetExpression, mockScoreTier);
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY is not configured');
   client ||= new GoogleGenAI({ apiKey: key });

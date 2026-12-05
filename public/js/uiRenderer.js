@@ -30,12 +30,19 @@ function cheerTier(score) {
   if (score >= 40) return 'moderate';
   return 'low';
 }
+const MOCK_SCORE_KEYS = Object.freeze({
+  '1': { tier: 'low', label: 'Low (0–39)' },
+  '2': { tier: 'moderate', label: 'Moderate (40–59)' },
+  '3': { tier: 'high', label: 'High (60–79)' },
+  '4': { tier: 'very_high', label: 'Very high (80–99)' },
+  '5': { tier: 'perfect', label: 'Perfect (100)' }
+});
 
 const $ = selector => document.querySelector(selector);
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 export class UIRenderer {
-  constructor(engine, adapter, onStart, onEvaluate, onNext, onRestart) {
+  constructor(engine, adapter, onStart, onEvaluate, onNext, onRestart, mockAIEnabled = false) {
     this.engine = engine; this.adapter = adapter;
     this.root = $('#app');
     this.roundImages = new Map();
@@ -54,6 +61,8 @@ export class UIRenderer {
     this.lastNarratedRound = null;
     this.narrationToken = 0;
     this.resultAudioToken = 0;
+    this.mockAIEnabled = Boolean(mockAIEnabled);
+    this.mockScoreTier = null;
     this.playerNameAudio.addEventListener('play', () => { this.backgroundMusic.volume = 0.07; });
     this.challengeAudio.addEventListener('play', () => { this.backgroundMusic.volume = 0.07; });
     this.challengeAudio.addEventListener('ended', () => { this.backgroundMusic.volume = 0.18; });
@@ -92,8 +101,21 @@ export class UIRenderer {
       if (action === 'restart') { this.#clearPhotos(); this.adapter.reset(); this.actions.onRestart(); }
       if (action === 'retry') this.engine.dismissError();
     });
+    window.addEventListener('keydown', event => {
+      const cheat = MOCK_SCORE_KEYS[event.key];
+      if (!this.mockAIEnabled || !cheat || event.ctrlKey || event.altKey || event.metaKey) return;
+      const state = this.engine.getSnapshot().state;
+      if (state !== GAME_STATES.ROUND_PROMPT && state !== GAME_STATES.IMAGE_READY) return;
+      event.preventDefault();
+      this.mockScoreTier = cheat.tier;
+      this.#updateMockCheatSelection();
+    });
   }
   showNotice(message) { const el = $('#setup-notice'); if (el) el.textContent = message; }
+  setMockAIEnabled(enabled) {
+    this.mockAIEnabled = Boolean(enabled);
+    if (this.engine.getSnapshot().state !== GAME_STATES.IDLE_SETUP) this.render(this.engine.getSnapshot());
+  }
   #rememberCurrentPhoto() {
     const state = this.engine.getSnapshot();
     const file = this.adapter.image;
@@ -219,6 +241,14 @@ export class UIRenderer {
       this.#updateMusicButton();
     }
   }
+  #updateMockCheatSelection() {
+    const selection = this.root.querySelector('#mock-score-selection');
+    if (!selection) return;
+    const selected = this.mockScoreTier
+      ? Object.values(MOCK_SCORE_KEYS).find(option => option.tier === this.mockScoreTier)
+      : null;
+    selection.textContent = selected ? `Scor forțat: ${selected.label}` : 'Fără cod: scor aleatoriu (0–100)';
+  }
   #stopResultAudio() {
     this.resultAudioToken += 1;
     this.perfectLineAudio.pause();
@@ -275,6 +305,8 @@ export class UIRenderer {
   renderRound(state) {
     const activeIndex = (state.round - 1) % state.players.length;
     const displayedRound = Math.ceil(state.round / state.players.length);
+    const newRoundPrompt = state.state === GAME_STATES.ROUND_PROMPT && this.lastNarratedRound !== state.round;
+    if (newRoundPrompt) this.mockScoreTier = null;
     const board = state.players.map((p,i)=>`<div class="score-chip ${i===activeIndex?'active':''}"><span class="score-mask" aria-hidden="true">🎭</span><span>${escapeHtml(p.name)}</span><strong>${p.score}</strong></div>`).join('');
     const isWebcam=this.adapter.mode==='webcam';
     this.root.innerHTML = `<header class="topbar"><a class="brand" href="#" aria-label="Expression Challenge"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><circle class="brand-eye" cx="11" cy="13" r="1.5"/><circle class="brand-eye" cx="21" cy="13" r="1.5"/><path class="brand-smile" d="M10 19c1.5 2.2 3.5 3.3 6 3.3s4.5-1.1 6-3.3"/></svg><span class="brand-name">Expression <strong>Challenge</strong></span></a><span class="top-round">Runda ${displayedRound} din ${state.rounds}</span><span class="top-score">${state.players[activeIndex].score} puncte</span></header><main><div class="scoreboard">${board}</div><section class="card challenge"><p class="eyebrow">RÂNDUL TĂU, ${escapeHtml(state.players[activeIndex].name.toLocaleUpperCase())}</p><p class="round-count">Runda ${displayedRound} <span>·</span> ${state.rounds}</p><p class="scenario-label">PROVOCAREA TA</p><h1 class="scenario-title">${escapeHtml(state.target)}</h1><button class="challenge-audio" type="button" data-action="replay-challenge" ${CHALLENGE_AUDIO[state.target]?'':'disabled'}><span aria-hidden="true">🔊</span> Ascultă provocarea <small>Vocea Mako</small></button><p id="challenge-audio-status" class="audio-status" role="status" aria-live="polite"></p><p class="intro">Intră în rol și arată-ne reacția doar din expresie. Apoi ${isWebcam?'fă o fotografie cu camera':'încarcă o fotografie de test'}.</p>${!isWebcam?'<p class="test-mode">MOD TEST · ÎNCĂRCARE FIȘIER</p>':''}<div id="upload"></div>${state.state===GAME_STATES.EVALUATING?'<div class="loading"><span class="spinner"></span>Analizăm expresia…</div>':''}<button class="button primary" data-action="evaluate" ${state.state!==GAME_STATES.IMAGE_READY?'disabled':''}>Evaluează fotografia <span>→</span></button><button class="button text" type="button" data-action="reset-image" ${state.state===GAME_STATES.EVALUATING || !this.adapter.image?'disabled':''}>${isWebcam?'Fă altă fotografie':'Alege altă fotografie'}</button></section></main>`;
@@ -284,6 +316,13 @@ export class UIRenderer {
     musicButton.dataset.action = 'toggle-music';
     $('.topbar')?.append(musicButton);
     this.#updateMusicButton();
+    if (this.mockAIEnabled) {
+      const cheatPanel = document.createElement('aside');
+      cheatPanel.className = 'mock-score-cheats';
+      cheatPanel.innerHTML = '<strong>MOD MOCK · SCOR ALEATORIU</strong><p>Apasă 1 low · 2 moderate · 3 high · 4 very high · 5 perfect</p><p id="mock-score-selection" aria-live="polite"></p>';
+      $('#upload').before(cheatPanel);
+      this.#updateMockCheatSelection();
+    }
     this.adapter.mount($('#upload'));
     if (state.state === GAME_STATES.ROUND_PROMPT && this.lastNarratedRound !== state.round) {
       this.#stopResultAudio();

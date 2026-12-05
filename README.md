@@ -11,7 +11,7 @@ Aplicație locală pentru un joc de imitare a expresiilor faciale. Camera web es
 
 Cheia Gemini se configurează numai în `.env` pe server. Nu o introduce în fișierele din `public/`.
 
-Local, `MOCK_AI=true` returnează imediat un rezultat demonstrativ. În producție (`NODE_ENV=production`), serverul folosește întotdeauna Gemini, chiar dacă `MOCK_AI` lipsește sau este setat accidental la `true`.
+Local, `MOCK_AI=true` returnează imediat un scor aleatoriu. În ecranul rundei, tastele `1`–`5` forțează categoria low, moderate, high, very high sau perfect înainte de evaluare. În producție (`NODE_ENV=production`), serverul folosește întotdeauna Gemini, chiar dacă `MOCK_AI` lipsește sau este setat accidental la `true`.
 
 ### Deploy pe Render
 

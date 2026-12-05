@@ -1,16 +1,20 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { processImage } from '../services/imageProcessor.js';
-import { evaluateExpression } from '../services/aiService.js';
+import { evaluateExpression, isMockAIEnabled } from '../services/aiService.js';
 
 const router = Router();
 const accepted = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 2 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 3 },
   fileFilter: (_req, file, done) => accepted.has(file.mimetype)
     ? done(null, true)
     : done(Object.assign(new Error('Format de imagine neacceptat.'), { code: 'UNSUPPORTED_MEDIA_TYPE' }))
+});
+
+router.get('/config', (_req, res) => {
+  return res.json({ success: true, data: { mockAI: isMockAIEnabled() } });
 });
 
 router.post('/evaluate', upload.single('image'), async (req, res) => {
@@ -21,7 +25,8 @@ router.post('/evaluate', upload.single('image'), async (req, res) => {
   }
   try {
     const image = await processImage(req.file.buffer);
-    const result = await evaluateExpression({ image, targetExpression, language });
+    const mockScoreTier = typeof req.body.mockScoreTier === 'string' ? req.body.mockScoreTier : undefined;
+    const result = await evaluateExpression({ image, targetExpression, language, mockScoreTier });
     if (!result.faceDetected) {
       return res.status(422).json({ success: false, error: { code: 'NO_FACE_DETECTED', message: result.feedback || 'Nu am putut detecta o față în imagine.' } });
     }
