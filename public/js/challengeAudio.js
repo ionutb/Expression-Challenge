@@ -31,3 +31,4 @@ export const PLAYER_NAME_AUDIO = Object.freeze({
   "Maestrul Sprâncenelor": "/audio/challenges/player-name-69f875ef1e48be94e9d4.wav",
   "Regina Reacțiilor": "/audio/challenges/player-name-26a833257d53983d8a02.wav"
 });
+export const PERFECT_SCORE_AUDIO = '/audio/challenges/perfect-line-bce937372a03ee5e93b6.wav';

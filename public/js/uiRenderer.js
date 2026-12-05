@@ -1,5 +1,5 @@
 import { GAME_STATES } from './config.js';
-import { CHALLENGE_AUDIO, PLAYER_NAME_AUDIO } from './challengeAudio.js';
+import { CHALLENGE_AUDIO, PLAYER_NAME_AUDIO, PERFECT_SCORE_AUDIO } from './challengeAudio.js';
 import { PLAYER_NICKNAMES } from './playerNicknames.js';
 import { getPlayerNameAudio } from './playerNameAudioCache.js';
 
@@ -9,6 +9,27 @@ const BACKGROUND_TRACKS = [
   'ikoliks-action-rock-trailer-extreme-sports-workout-amp-martial-arts-645658.mp3',
   'villatic_music-ball-game-fun-positive-cartoon-293606.mp3'
 ];
+const CHEER_TRACKS = Object.freeze({
+  low: [
+    'low_freesound_community-short-crowd-cheer-6713.mp3',
+    'low_universfield-crowd-disappointment-reaction-352718.mp3'
+  ],
+  moderate: [
+    'moderate_low_freesound_community-audience-clapping-03-99963.mp3',
+    'moderate-universfield-cheering-crowd-242638.mp3'
+  ],
+  high: ['high_sound_community-crowd-cheering-6229.mp3'],
+  very_high: ['very_high_dragon-studio-crowd-cheer-and-applause-406644.mp3'],
+  perfect: ['perfect_bombinsound-christmas-celebration-event-logo-version-christmas-preparations-637680.mp3']
+});
+
+function cheerTier(score) {
+  if (score >= 100) return 'perfect';
+  if (score >= 80) return 'very_high';
+  if (score >= 60) return 'high';
+  if (score >= 40) return 'moderate';
+  return 'low';
+}
 
 const $ = selector => document.querySelector(selector);
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -21,6 +42,8 @@ export class UIRenderer {
     this.photoUrls = new Map();
     this.playerNameAudio = new Audio();
     this.challengeAudio = new Audio();
+    this.perfectLineAudio = new Audio();
+    this.resultCheerAudio = new Audio();
     this.backgroundMusic = new Audio();
     this.backgroundMusic.loop = true;
     this.backgroundMusic.preload = 'auto';
@@ -30,9 +53,11 @@ export class UIRenderer {
     this.lastMusicRound = null;
     this.lastNarratedRound = null;
     this.narrationToken = 0;
+    this.resultAudioToken = 0;
     this.playerNameAudio.addEventListener('play', () => { this.backgroundMusic.volume = 0.07; });
     this.challengeAudio.addEventListener('play', () => { this.backgroundMusic.volume = 0.07; });
     this.challengeAudio.addEventListener('ended', () => { this.backgroundMusic.volume = 0.18; });
+    this.resultCheerAudio.addEventListener('ended', () => { this.backgroundMusic.volume = 0.18; });
     this.actions = { onStart, onEvaluate, onNext, onRestart };
     this.engine.addEventListener('change', event => this.render(event.detail));
     this.adapter.addEventListener('ready', () => this.engine.imageReady());
@@ -194,6 +219,28 @@ export class UIRenderer {
       this.#updateMusicButton();
     }
   }
+  #stopResultAudio() {
+    this.resultAudioToken += 1;
+    this.perfectLineAudio.pause();
+    this.resultCheerAudio.pause();
+  }
+  async #playResultCheer(score) {
+    const token = ++this.resultAudioToken;
+    const tier = cheerTier(Number(score) || 0);
+    const options = CHEER_TRACKS[tier];
+    const cheer = options[Math.floor(Math.random() * options.length)];
+    const cheerUrl = `/audio/cheer/${encodeURIComponent(cheer)}`;
+    this.backgroundMusic.volume = 0.05;
+    this.resultCheerAudio.volume = 0.88;
+    this.perfectLineAudio.volume = 1;
+    try {
+      if (tier === 'perfect') await this.#playAudio(this.perfectLineAudio, PERFECT_SCORE_AUDIO);
+      if (token !== this.resultAudioToken) return;
+      await this.#playAudio(this.resultCheerAudio, cheerUrl);
+    } finally {
+      if (token === this.resultAudioToken) this.backgroundMusic.volume = 0.18;
+    }
+  }
   render(state) {
     if (state.state === GAME_STATES.IDLE_SETUP) this.renderSetup();
     else if (state.state === GAME_STATES.ROUND_PROMPT || state.state === GAME_STATES.IMAGE_READY || state.state === GAME_STATES.EVALUATING) this.renderRound(state);
@@ -202,6 +249,7 @@ export class UIRenderer {
     else if (state.state === GAME_STATES.ERROR_STATE) this.renderError(state);
   }
   renderSetup() {
+    this.#stopResultAudio();
     this.lastNarratedRound = null;
     this.lastMusicRound = null;
     this.narrationToken += 1;
@@ -238,6 +286,7 @@ export class UIRenderer {
     this.#updateMusicButton();
     this.adapter.mount($('#upload'));
     if (state.state === GAME_STATES.ROUND_PROMPT && this.lastNarratedRound !== state.round) {
+      this.#stopResultAudio();
       this.lastNarratedRound = state.round;
       this.#playBackgroundForRound(state.round);
       this.#narrateChallenge(state.players[activeIndex].name, state.target);
@@ -252,12 +301,14 @@ export class UIRenderer {
     const r=state.result;
     const previewUrl=this.adapter.previewUrl;
     this.root.innerHTML=`<main class="result-page"><section class="card result-card">${r.mocked?'<p style="display:inline-block;padding:7px 11px;border-radius:999px;background:#fff2df;color:#986018;font-size:.7rem;font-weight:800;letter-spacing:.08em">RĂSPUNS SIMULAT · GEMINI DEZACTIVAT</p>':''}<p class="eyebrow">REZULTAT · ${escapeHtml(state.players[(state.round-1)%state.players.length].name.toLocaleUpperCase())}</p>${previewUrl?`<figure class="polaroid"><img src="${escapeHtml(previewUrl)}" alt="Fotografia încărcată pentru expresia ${escapeHtml(r.targetExpression)}"><figcaption>${escapeHtml(r.targetExpression)}</figcaption></figure>`:''}<div class="score-ring ${r.matched?'matched':'close'}"><strong>${r.score}</strong><span>din 100</span></div><h1>${r.matched?'Ai reușit!':'Mai încearcă!'}</h1><p class="intro">Ținta: <strong>${escapeHtml(r.targetExpression)}</strong> · Detectată: <strong>${escapeHtml(r.detectedExpression)}</strong></p><p class="feedback">${escapeHtml(r.feedback)}</p><button class="button primary" data-action="next">${state.round >= state.rounds*state.players.length?'Clasament final':'Următorul jucător'} <span>→</span></button></section></main>`;
+    this.#playResultCheer(r.score);
   }
   renderError(state) {
     const err=state.error || {};
     this.root.innerHTML=`<main class="result-page"><section class="card error-card"><div class="error-icon">!</div><p class="eyebrow">NU AM PUTUT EVALUA FOTOGRAFIA</p><h1>Încearcă din nou</h1><p class="intro">${escapeHtml(err.message || 'Verifică fotografia și încearcă din nou.')}</p><button class="button primary" data-action="retry">Înapoi la fotografie <span>↻</span></button></section></main>`;
   }
   renderGameOver(state) {
+    this.#stopResultAudio();
     this.narrationToken += 1;
     this.playerNameAudio.pause();
     this.challengeAudio.pause();

@@ -35,6 +35,8 @@ Camera web este activată implicit prin flagul `WEBCAM_INPUT_ENABLED` din `publi
 
 Provocările și poreclele implicite sunt narate cu Gemini 3.8 Flash TTS, vocea Mako (`en-us-mako`) și stil de prezentator de game show energic. Audio-ul static este generat o singură dată și salvat în `public/audio/challenges`; fișierele WAV comise în Git sunt servite fără apeluri TTS în joc. O poreclă personalizată este sintetizată o singură dată la prima folosire, apoi păstrată în IndexedDB în browser pentru jocurile următoare pe același dispozitiv. Serverul păstrează și un cache în memorie și limitează cererile de sinteză a numelor.
 
+După evaluare se redă aleatoriu un efect de public din categoria scorului: 0–39 low, 40–59 moderate, 60–79 high, 80–99 very high, iar 100 perfect. La 100, Mako exclamă mai întâi „Notă perfectă!!”, apoi urmează efectul de celebrare.
+
 Pentru a completa ori regenera cache-ul static după schimbarea expresiilor sau poreclelor implicite, configurează `GEMINI_API_KEY` în `.env` și rulează `npm run generate:challenge-audio`. Scriptul sare peste fișierele WAV deja generate. Muzica poate fi pornită și pe ecranul de configurare, apoi se rotește în timpul rundelor.
 
 ## HTTPS local
