@@ -77,6 +77,13 @@ body{background:radial-gradient(ellipse at 8% 12%,#b5f2e2 0,transparent 37%),rad
 .challenge{border-color:#d9d0ff;box-shadow:0 9px 0 #d9ceff,0 20px 50px rgba(63,39,155,.14)}
 .scenario-label{color:#ef416f}
 .scenario-title,.expression{color:#5928ed}
+.challenge-audio{display:inline-flex;align-items:center;gap:9px;margin:-2px 0 14px;padding:10px 15px;border:1px solid #d6cbff;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#f2edff 100%);color:#5428df;font:800 .86rem 'DM Sans',sans-serif;box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(91,53,222,.12);cursor:pointer}
+.challenge-audio span{font-size:1.05rem}
+.challenge-audio small{padding-left:8px;border-left:1px solid #d6cbff;color:#7963c8;font-size:.7rem}
+.challenge-audio:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}
+.challenge-audio:disabled{opacity:.55;cursor:not-allowed}
+.audio-status{min-height:0;margin:-7px 0 12px;color:#7867b4;font-size:.75rem}
+.audio-status:empty{display:none}
 .score-chip{border-color:#d6ceff;background:linear-gradient(180deg,#fff,#f4f0ff);box-shadow:0 3px 0 #d9d0ff}
 .score-chip.active{border-color:#7045f5;background:linear-gradient(180deg,#875eff,#6539ec);box-shadow:0 3px 0 #4726c8,0 8px 18px rgba(85,48,222,.27);color:#fff}
 .score-chip.active strong{background:#fff;color:#5a2de5}

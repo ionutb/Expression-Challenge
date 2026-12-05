@@ -31,6 +31,10 @@ Acceptă JPEG, PNG și WebP de maximum 5 MB. Serverul rotește după EXIF, redim
 
 Camera web este activată implicit prin flagul `WEBCAM_INPUT_ENABLED` din `public/js/config.js`. Pentru a testa upload-ul static, deschide aplicația cu `http://localhost:3000/?input=file`. Camera cere permisiune în browser și funcționează pe `localhost` sau într-un context HTTPS. Captura este redusă local la cel mult 1280 px și transmisă prin același contract `File` folosit de adapterul de fișiere.
 
+## Narațiunea provocărilor
+
+Provocările sunt narate cu Gemini 3.8 Flash TTS, vocea Mako (`en-us-mako`) și stil de prezentator de game show energic. Audio-ul este generat o singură dată și salvat în `public/audio/challenges`; fișierele WAV comise în Git sunt apoi servite static, fără apeluri TTS în timpul jocului sau la runde repetate. Pentru a completa ori regenera cache-ul după schimbarea expresiilor, configurează `GEMINI_API_KEY` în `.env` și rulează `npm run generate:challenge-audio`. Scriptul sare peste fișierele deja generate.
+
 ## HTTPS local
 
 `localhost` este deja considerat context sigur de browserele moderne pentru accesul la cameră, chiar și prin HTTP. Pentru a testa HTTPS explicit sau pentru a folosi un alt hostname local, poți genera un certificat local de încredere cu [mkcert](https://github.com/FiloSottile/mkcert):

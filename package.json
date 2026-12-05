@@ -4,7 +4,11 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
-  "scripts": { "start": "node server/index.js", "dev": "node --watch server/index.js" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "generate:challenge-audio": "node --use-system-ca scripts/generateChallengeAudio.js"
+  },
   "dependencies": {
     "@google/genai": "^1.30.0",
     "dotenv": "^16.4.7",
