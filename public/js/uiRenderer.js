@@ -49,6 +49,11 @@ export class UIRenderer {
         if (name && !PLAYER_NAME_AUDIO[name]) void getPlayerNameAudio(name).catch(() => {});
       }
     });
+    this.root.addEventListener('pointerdown', event => {
+      if (event.target.closest('.setup') && !event.target.closest('[data-action="toggle-music"]') && this.musicBlocked && !this.musicMuted) {
+        this.#startMusic();
+      }
+    });
     this.root.addEventListener('click', event => {
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action === 'evaluate') this.actions.onEvaluate();
@@ -161,23 +166,33 @@ export class UIRenderer {
     const button = this.root.querySelector('[data-action="toggle-music"]');
     if (!button) return;
     const shouldOfferPlay = this.musicMuted || this.musicBlocked;
-    button.textContent = shouldOfferPlay ? '▶ Muzică' : '♫ Muzică';
+    button.innerHTML = shouldOfferPlay
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zm13.5 2a3.5 3.5 0 0 0-2-3.16v6.32a3.5 3.5 0 0 0 2-3.16zM15.5 3.8v2.06a6.5 6.5 0 0 1 0 12.28v2.06a8.5 8.5 0 0 0 0-16.4z"/><path class="music-slash" d="m18 5 4 4m0-4-4 4"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zm13.5 2a3.5 3.5 0 0 0-2-3.16v6.32a3.5 3.5 0 0 0 2-3.16zM15.5 3.8v2.06a6.5 6.5 0 0 1 0 12.28v2.06a8.5 8.5 0 0 0 0-16.4z"/></svg>';
     button.setAttribute('aria-label', shouldOfferPlay ? 'Pornește muzica' : 'Oprește muzica');
     button.setAttribute('aria-pressed', String(!shouldOfferPlay));
   }
-  #toggleMusic() {
-    const shouldStart = this.musicMuted || this.musicBlocked;
-    this.musicMuted = !shouldStart;
+  #startMusic() {
+    this.musicMuted = false;
     this.musicBlocked = false;
-    if (this.musicMuted) {
-      this.backgroundMusic.pause();
-    } else if (this.backgroundMusic.src) {
+    if (this.backgroundMusic.src) {
       this.backgroundMusic.play().catch(() => {
         this.musicBlocked = true;
         this.#updateMusicButton();
       });
     }
     this.#updateMusicButton();
+  }
+  #toggleMusic() {
+    const shouldStart = this.musicMuted || this.musicBlocked;
+    if (shouldStart) {
+      this.#startMusic();
+    } else {
+      this.musicMuted = true;
+      this.musicBlocked = false;
+      this.backgroundMusic.pause();
+      this.#updateMusicButton();
+    }
   }
   render(state) {
     if (state.state === GAME_STATES.IDLE_SETUP) this.renderSetup();
