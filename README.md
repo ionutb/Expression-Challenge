@@ -11,7 +11,11 @@ Aplicație locală pentru un joc de imitare a expresiilor faciale. Camera web es
 
 Cheia Gemini se configurează numai în `.env` pe server. Nu o introduce în fișierele din `public/`.
 
-Implicit, `MOCK_AI=true` returnează imediat un rezultat demonstrativ și nu apelează Gemini. Setează `MOCK_AI=false` în `.env` pentru evaluarea reală.
+Local, `MOCK_AI=true` returnează imediat un rezultat demonstrativ. În producție (`NODE_ENV=production`), serverul folosește întotdeauna Gemini, chiar dacă `MOCK_AI` lipsește sau este setat accidental la `true`.
+
+### Deploy pe Render
+
+În **Dashboard → serviciul web → Environment**, adaugă `GEMINI_API_KEY` cu cheia din Google AI Studio. Poți seta și `MOCK_AI=false` explicit. Render setează `NODE_ENV=production`; în acest mod evaluările nu sunt mock-uite. După salvarea variabilelor, Render redeployează serviciul. Nu adăuga cheia în GitHub sau în codul din `public/`.
 
 ## Contracte și module
 

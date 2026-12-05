@@ -50,7 +50,10 @@ async function generate(model, prompt, base64Image) {
 }
 
 export async function evaluateExpression({ image, targetExpression, language = 'ro' }) {
-  if ((process.env.MOCK_AI || 'true').toLowerCase() === 'true') {
+  // Keep the mock convenient for local development, but never silently mock in production.
+  const mockEnabled = process.env.NODE_ENV !== 'production'
+    && (process.env.MOCK_AI || 'true').toLowerCase() === 'true';
+  if (mockEnabled) {
     return mockEvaluation(targetExpression);
   }
   const key = process.env.GEMINI_API_KEY;
