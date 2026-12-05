@@ -5,13 +5,16 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import evaluateRoute from './routes/evaluateRoute.js';
+import narrationRoute from './routes/narrationRoute.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 app.disable('x-powered-by');
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 app.use(express.static(path.resolve(here, '../public')));
+app.use('/api', narrationRoute);
 app.use('/api', evaluateRoute);
 app.use((error, _req, res, _next) => {
   if (error?.code === 'LIMIT_FILE_SIZE') {

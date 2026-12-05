@@ -1,5 +1,7 @@
 import { GAME_STATES } from './config.js';
-import { CHALLENGE_AUDIO } from './challengeAudio.js';
+import { CHALLENGE_AUDIO, PLAYER_NAME_AUDIO } from './challengeAudio.js';
+import { PLAYER_NICKNAMES } from './playerNicknames.js';
+import { getPlayerNameAudio } from './playerNameAudioCache.js';
 
 const BACKGROUND_TRACKS = [
   'alexguz-funky-groove-279018.mp3',
@@ -17,6 +19,7 @@ export class UIRenderer {
     this.root = $('#app');
     this.roundImages = new Map();
     this.photoUrls = new Map();
+    this.playerNameAudio = new Audio();
     this.challengeAudio = new Audio();
     this.backgroundMusic = new Audio();
     this.backgroundMusic.loop = true;
@@ -26,6 +29,8 @@ export class UIRenderer {
     this.musicBlocked = false;
     this.lastMusicRound = null;
     this.lastNarratedRound = null;
+    this.narrationToken = 0;
+    this.playerNameAudio.addEventListener('play', () => { this.backgroundMusic.volume = 0.07; });
     this.challengeAudio.addEventListener('play', () => { this.backgroundMusic.volume = 0.07; });
     this.challengeAudio.addEventListener('ended', () => { this.backgroundMusic.volume = 0.18; });
     this.actions = { onStart, onEvaluate, onNext, onRestart };
@@ -38,10 +43,20 @@ export class UIRenderer {
       const players = Array.from({ length: count }, (_, i) => $(`#player-${i + 1}`).value);
       try { this.actions.onStart({ players, rounds: Number($('#round-count').value) }); } catch (error) { this.showNotice(error.message); }
     });
+    this.root.addEventListener('focusout', event => {
+      if (event.target.matches('.player-name input')) {
+        const name = event.target.value.trim();
+        if (name && !PLAYER_NAME_AUDIO[name]) void getPlayerNameAudio(name).catch(() => {});
+      }
+    });
     this.root.addEventListener('click', event => {
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action === 'evaluate') this.actions.onEvaluate();
-      if (action === 'replay-challenge') this.#playChallenge(this.engine.getSnapshot().target);
+      if (action === 'replay-challenge') {
+        const state = this.engine.getSnapshot();
+        const player = state.players[(state.round - 1) % state.players.length];
+        this.#narrateChallenge(player.name, state.target);
+      }
       if (action === 'toggle-music') this.#toggleMusic();
       if (action === 'next') { this.#rememberCurrentPhoto(); this.adapter.reset(); this.actions.onNext(); }
       if (action === 'restart') { this.#clearPhotos(); this.adapter.reset(); this.actions.onRestart(); }
@@ -64,18 +79,67 @@ export class UIRenderer {
     this.photoUrls.clear();
     this.roundImages.clear();
   }
-  #playChallenge(target) {
-    const audioUrl = CHALLENGE_AUDIO[target];
-    if (!audioUrl) return;
-    this.challengeAudio.pause();
-    this.challengeAudio.src = audioUrl;
-    this.challengeAudio.currentTime = 0;
-    const status = $('#challenge-audio-status');
-    this.challengeAudio.play().then(() => {
-      if (status) status.textContent = 'Narare în stil Mako · prezentator de game show';
-    }).catch(() => {
-      if (status) status.textContent = 'Apasă „Ascultă provocarea” pentru a reda narațiunea.';
+  #playAudio(audio, url) {
+    audio.pause();
+    audio.src = url;
+    audio.currentTime = 0;
+    return new Promise(resolve => {
+      let started = false;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        audio.removeEventListener('playing', onPlaying);
+        audio.removeEventListener('ended', finish);
+        audio.removeEventListener('pause', finish);
+        audio.removeEventListener('error', finish);
+        resolve(started);
+      };
+      const onPlaying = () => { started = true; };
+      audio.addEventListener('playing', onPlaying);
+      audio.addEventListener('ended', finish, { once: true });
+      audio.addEventListener('pause', finish, { once: true });
+      audio.addEventListener('error', finish, { once: true });
+      try {
+        audio.play().then(() => { started = true; }).catch(finish);
+      } catch {
+        finish();
+      }
     });
+  }
+  async #narrateChallenge(playerName, target) {
+    const token = ++this.narrationToken;
+    this.playerNameAudio.pause();
+    this.challengeAudio.pause();
+    this.backgroundMusic.volume = 0.07;
+    const status = $('#challenge-audio-status');
+    let temporaryNameUrl = null;
+    try {
+      let nameUrl = PLAYER_NAME_AUDIO[playerName];
+      if (!nameUrl) {
+        const nameAudio = await getPlayerNameAudio(playerName);
+        if (token !== this.narrationToken) return;
+        temporaryNameUrl = URL.createObjectURL(nameAudio);
+        nameUrl = temporaryNameUrl;
+      }
+      if (token !== this.narrationToken) return;
+      const namePlayed = await this.#playAudio(this.playerNameAudio, nameUrl);
+      if (token !== this.narrationToken) return;
+      if (!namePlayed && status) status.textContent = 'Apasă „Ascultă provocarea” pentru a reda narațiunea.';
+    } catch (error) {
+      if (token === this.narrationToken && status) status.textContent = 'Porecla nu a putut fi sintetizată; redau provocarea.';
+    } finally {
+      if (temporaryNameUrl) URL.revokeObjectURL(temporaryNameUrl);
+    }
+    if (token !== this.narrationToken) return;
+    const challengeUrl = CHALLENGE_AUDIO[target];
+    if (!challengeUrl) return;
+    const challengePlayed = await this.#playAudio(this.challengeAudio, challengeUrl);
+    if (token === this.narrationToken && status) {
+      status.textContent = challengePlayed
+        ? `Urmează ${playerName}! · Narare Mako`
+        : 'Apasă „Ascultă provocarea” pentru a reda narațiunea.';
+    }
   }
   #playBackgroundForRound(round) {
     if (this.lastMusicRound === round) return;
@@ -125,11 +189,22 @@ export class UIRenderer {
   renderSetup() {
     this.lastNarratedRound = null;
     this.lastMusicRound = null;
+    this.narrationToken += 1;
+    this.playerNameAudio.pause();
     this.challengeAudio.pause();
     this.backgroundMusic.pause();
+    this.backgroundMusic.src = `/audio/background/${encodeURIComponent(BACKGROUND_TRACKS[0])}`;
+    this.backgroundMusic.currentTime = 0;
+    this.musicBlocked = !this.musicMuted;
     this.adapter.reset();
-    const nicknames=['Căpitanul Grimase','Ninja Zâmbet','Maestrul Sprâncenelor','Regina Reacțiilor'];
-    this.root.innerHTML = `<section class="card setup"><div class="setup-sticker" aria-hidden="true">🎭</div><p class="eyebrow">Bun venit la Expression Challenge</p><h1>Arată ce expresie poți face!</h1><p class="intro">Alege-ți echipa, ia-ți o poreclă și arată-ne cele mai haioase fețe!</p><form id="setup-form"><label for="player-count">Număr de jucători</label><select id="player-count">${[1,2,3,4].map(n=>`<option value="${n}">${n} ${n===1?'jucător':'jucători'}</option>`).join('')}</select><div id="player-fields" class="player-fields">${[1,2,3,4].map((n)=>`<label class="player-name player-name-${n} ${n>1?'hidden':''}" for="player-${n}">Porecla jucătorului ${n}<input id="player-${n}" value="${nicknames[n-1]}" placeholder="Alege o poreclă"></label>`).join('')}</div><label for="round-count">Runde pentru fiecare jucător</label><input id="round-count" type="number" min="1" max="20" value="3"><p id="setup-notice" class="notice" role="alert"></p><button class="button primary" type="submit">Începe jocul <span>→</span></button></form></section><footer>Joacă împreună, râdeți împreună.</footer>`;
+    const nicknames = PLAYER_NICKNAMES;
+    this.root.innerHTML = `<section class="card setup"><div class="setup-sticker" aria-hidden="true">🎭</div><p class="eyebrow">Bun venit la Expression Challenge</p><h1>Arată ce expresie poți face!</h1><p class="intro">Alege-ți echipa, ia-ți o poreclă și arată-ne cele mai haioase fețe!</p><form id="setup-form"><label for="player-count">Număr de jucători</label><select id="player-count">${[1,2,3,4].map(n=>`<option value="${n}">${n} ${n===1?'jucător':'jucători'}</option>`).join('')}</select><div id="player-fields" class="player-fields">${[1,2,3,4].map((n)=>`<label class="player-name player-name-${n} ${n>1?'hidden':''}" for="player-${n}">Porecla jucătorului ${n}<input id="player-${n}" maxlength="50" value="${nicknames[n-1]}" placeholder="Alege o poreclă"></label>`).join('')}</div><label for="round-count">Runde pentru fiecare jucător</label><input id="round-count" type="number" min="1" max="20" value="3"><p id="setup-notice" class="notice" role="alert"></p><button class="button primary" type="submit">Începe jocul <span>→</span></button></form></section><footer>Joacă împreună, râdeți împreună.</footer>`;
+    const musicButton = document.createElement('button');
+    musicButton.className = 'music-toggle';
+    musicButton.type = 'button';
+    musicButton.dataset.action = 'toggle-music';
+    this.root.querySelector('.setup')?.append(musicButton);
+    this.#updateMusicButton();
     $('#player-count').addEventListener('change', event => {
       for (let n=1;n<=4;n++) $(`.player-name-${n}`).classList.toggle('hidden', n > Number(event.target.value));
     });
@@ -150,11 +225,15 @@ export class UIRenderer {
     if (state.state === GAME_STATES.ROUND_PROMPT && this.lastNarratedRound !== state.round) {
       this.lastNarratedRound = state.round;
       this.#playBackgroundForRound(state.round);
-      this.#playChallenge(state.target);
+      this.#narrateChallenge(state.players[activeIndex].name, state.target);
     }
     $('#app').querySelector('[data-action="reset-image"]')?.addEventListener('click', () => { this.adapter.reset(); this.engine.imageChanged(); });
   }
   renderResult(state) {
+    this.narrationToken += 1;
+    this.playerNameAudio.pause();
+    this.challengeAudio.pause();
+    this.backgroundMusic.volume = 0.18;
     const r=state.result;
     const previewUrl=this.adapter.previewUrl;
     this.root.innerHTML=`<main class="result-page"><section class="card result-card">${r.mocked?'<p style="display:inline-block;padding:7px 11px;border-radius:999px;background:#fff2df;color:#986018;font-size:.7rem;font-weight:800;letter-spacing:.08em">RĂSPUNS SIMULAT · GEMINI DEZACTIVAT</p>':''}<p class="eyebrow">REZULTAT · ${escapeHtml(state.players[(state.round-1)%state.players.length].name.toLocaleUpperCase())}</p>${previewUrl?`<figure class="polaroid"><img src="${escapeHtml(previewUrl)}" alt="Fotografia încărcată pentru expresia ${escapeHtml(r.targetExpression)}"><figcaption>${escapeHtml(r.targetExpression)}</figcaption></figure>`:''}<div class="score-ring ${r.matched?'matched':'close'}"><strong>${r.score}</strong><span>din 100</span></div><h1>${r.matched?'Ai reușit!':'Mai încearcă!'}</h1><p class="intro">Ținta: <strong>${escapeHtml(r.targetExpression)}</strong> · Detectată: <strong>${escapeHtml(r.detectedExpression)}</strong></p><p class="feedback">${escapeHtml(r.feedback)}</p><button class="button primary" data-action="next">${state.round >= state.rounds*state.players.length?'Clasament final':'Următorul jucător'} <span>→</span></button></section></main>`;
@@ -164,6 +243,8 @@ export class UIRenderer {
     this.root.innerHTML=`<main class="result-page"><section class="card error-card"><div class="error-icon">!</div><p class="eyebrow">NU AM PUTUT EVALUA FOTOGRAFIA</p><h1>Încearcă din nou</h1><p class="intro">${escapeHtml(err.message || 'Verifică fotografia și încearcă din nou.')}</p><button class="button primary" data-action="retry">Înapoi la fotografie <span>↻</span></button></section></main>`;
   }
   renderGameOver(state) {
+    this.narrationToken += 1;
+    this.playerNameAudio.pause();
     this.challengeAudio.pause();
     this.backgroundMusic.pause();
     const sorted=[...state.players].sort((a,b)=>b.score-a.score);

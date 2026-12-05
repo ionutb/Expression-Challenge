@@ -33,7 +33,9 @@ Camera web este activată implicit prin flagul `WEBCAM_INPUT_ENABLED` din `publi
 
 ## Narațiunea provocărilor
 
-Provocările sunt narate cu Gemini 3.8 Flash TTS, vocea Mako (`en-us-mako`) și stil de prezentator de game show energic. Audio-ul este generat o singură dată și salvat în `public/audio/challenges`; fișierele WAV comise în Git sunt apoi servite static, fără apeluri TTS în timpul jocului sau la runde repetate. Pentru a completa ori regenera cache-ul după schimbarea expresiilor, configurează `GEMINI_API_KEY` în `.env` și rulează `npm run generate:challenge-audio`. Scriptul sare peste fișierele deja generate.
+Provocările și poreclele implicite sunt narate cu Gemini 3.8 Flash TTS, vocea Mako (`en-us-mako`) și stil de prezentator de game show energic. Audio-ul static este generat o singură dată și salvat în `public/audio/challenges`; fișierele WAV comise în Git sunt servite fără apeluri TTS în joc. O poreclă personalizată este sintetizată o singură dată la prima folosire, apoi păstrată în IndexedDB în browser pentru jocurile următoare pe același dispozitiv. Serverul păstrează și un cache în memorie și limitează cererile de sinteză a numelor.
+
+Pentru a completa ori regenera cache-ul static după schimbarea expresiilor sau poreclelor implicite, configurează `GEMINI_API_KEY` în `.env` și rulează `npm run generate:challenge-audio`. Scriptul sare peste fișierele WAV deja generate. Muzica poate fi pornită și pe ecranul de configurare, apoi se rotește în timpul rundelor.
 
 ## HTTPS local
 

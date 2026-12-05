@@ -25,3 +25,9 @@ export const CHALLENGE_AUDIO = Object.freeze({
   "Un spiriduș a gustat prăjitura și a descoperit că era pentru câine.": "/audio/challenges/challenge-95b9cc84d6919972f8a0.wav",
   "Un turist a făcut cu mâna unei statui crezând că e ghidul.": "/audio/challenges/challenge-c368d2876e08d02f4762.wav"
 });
+export const PLAYER_NAME_AUDIO = Object.freeze({
+  "Căpitanul Grimase": "/audio/challenges/player-name-9a9b4edaa5c6fdafbbbb.wav",
+  "Ninja Zâmbet": "/audio/challenges/player-name-8f2ea817a02460d75de5.wav",
+  "Maestrul Sprâncenelor": "/audio/challenges/player-name-69f875ef1e48be94e9d4.wav",
+  "Regina Reacțiilor": "/audio/challenges/player-name-26a833257d53983d8a02.wav"
+});

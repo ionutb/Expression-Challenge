@@ -23,6 +23,7 @@ export class GameEngine extends EventTarget {
     if (this.#state !== GAME_STATES.IDLE_SETUP && this.#state !== GAME_STATES.GAME_OVER) throw new Error('Jocul este deja în desfășurare.');
     const names = players.map(name => String(name).trim());
     if (names.length < 1 || names.length > 4 || names.some(name => !name)) throw new Error('Completează numele pentru fiecare jucător (între 1 și 4).');
+    if (names.some(name => name.length > 50)) throw new Error('Poreclele pot avea maximum 50 de caractere.');
     const count = Number(rounds);
     if (!Number.isInteger(count) || count < 1 || count > 20) throw new Error('Numărul de runde trebuie să fie între 1 și 20.');
     this.#players = names.map(name => ({ id: makeId(), name, score: 0, results: [] }));
