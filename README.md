@@ -7,7 +7,7 @@ Aplicație locală pentru un joc de imitare a expresiilor faciale. Camera web es
 1. Instalează Node.js 20 sau mai nou.
 2. Rulează `npm install` în directorul proiectului.
 3. Copiază `.env.example` în `.env` și completează `GEMINI_API_KEY` cu o cheie creată în Google AI Studio. `GEMINI_MODEL` este modelul principal (implicit `gemini-flash-latest`), iar `GEMINI_FALLBACK_MODEL` este folosit automat dacă modelul principal răspunde cu 503 sau expiră timpul de așteptare (implicit `gemini-3.5-flash-lite`). Timpul maxim per încercare este 90 de secunde și poate fi schimbat prin `GEMINI_TIMEOUT_MS`.
-4. Rulează `npm start` și deschide `http://localhost:3000`.
+4. Rulează `npm start` și deschide `http://localhost:3000` (sau `https://localhost:3000` după configurarea certificatelor de mai jos).
 
 Cheia Gemini se configurează numai în `.env` pe server. Nu o introduce în fișierele din `public/`.
 
@@ -26,3 +26,22 @@ Acceptă JPEG, PNG și WebP de maximum 5 MB. Serverul rotește după EXIF, redim
 ## Cameră web și upload de test
 
 Camera web este activată implicit prin flagul `WEBCAM_INPUT_ENABLED` din `public/js/config.js`. Pentru a testa upload-ul static, deschide aplicația cu `http://localhost:3000/?input=file`. Camera cere permisiune în browser și funcționează pe `localhost` sau într-un context HTTPS. Captura este redusă local la cel mult 1280 px și transmisă prin același contract `File` folosit de adapterul de fișiere.
+
+## HTTPS local
+
+`localhost` este deja considerat context sigur de browserele moderne pentru accesul la cameră, chiar și prin HTTP. Pentru a testa HTTPS explicit sau pentru a folosi un alt hostname local, poți genera un certificat local de încredere cu [mkcert](https://github.com/FiloSottile/mkcert):
+
+```powershell
+New-Item -ItemType Directory -Force certs
+mkcert -install
+mkcert -cert-file certs/localhost.pem -key-file certs/localhost-key.pem localhost 127.0.0.1 ::1
+```
+
+Completează apoi în `.env`:
+
+```dotenv
+HTTPS_CERT_FILE=certs/localhost.pem
+HTTPS_KEY_FILE=certs/localhost-key.pem
+```
+
+Repornește serverul și deschide `https://localhost:3000`. Calea certificatului și a cheii sunt relative la directorul proiectului. Nu comite cheia privată; directorul `certs/` este ignorat de Git. Pentru găzduire publică, folosește TLS-ul oferit de platforma de hosting și păstrează certificatul privat în secret managerul ei.

@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
+import { createServer as createHttpsServer } from 'node:https';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import evaluateRoute from './routes/evaluateRoute.js';
@@ -22,4 +24,19 @@ app.use((error, _req, res, _next) => {
   return res.status(500).json({ success: false, error: { code: 'AI_PROVIDER_ERROR', message: 'A apărut o eroare internă. Încearcă din nou.' } });
 });
 
-app.listen(port, () => console.log(`Expression Challenge rulează la http://localhost:${port}`));
+const certFile = process.env.HTTPS_CERT_FILE?.trim();
+const keyFile = process.env.HTTPS_KEY_FILE?.trim();
+
+if (Boolean(certFile) !== Boolean(keyFile)) {
+  throw new Error('Configurează împreună HTTPS_CERT_FILE și HTTPS_KEY_FILE sau lasă-le pe ambele necompletate.');
+}
+
+const protocol = certFile ? 'https' : 'http';
+const server = certFile
+  ? createHttpsServer({
+      cert: readFileSync(path.resolve(certFile)),
+      key: readFileSync(path.resolve(keyFile))
+    }, app)
+  : app;
+
+server.listen(port, () => console.log(`Expression Challenge rulează la ${protocol}://localhost:${port}`));
