@@ -24,3 +24,34 @@ export const EXPRESSIONS = Object.freeze([
   'Un spiriduș a gustat prăjitura și a descoperit că era pentru câine.',
   'Un turist a făcut cu mâna unei statui crezând că e ghidul.'
 ]);
+
+const challengeArtwork = [
+  { character: '☠️', object: '🧱', face: '😬', characterColor: 'purple', faceColor: 'coral' },
+  { character: '🧑‍🚀', object: '🚪', face: '😳', characterColor: 'blue', faceColor: 'teal' },
+  { character: '🧛', object: '🍋', face: '😖', characterColor: 'purple', faceColor: 'green' },
+  { character: '🧙', object: '🪄', face: '😮', characterColor: 'purple', faceColor: 'pink' },
+  { character: '🥷', object: '💨', face: '😵', characterColor: 'blue', faceColor: 'teal' },
+  { character: '🐉', object: '🔥', face: '😮', characterColor: 'green', faceColor: 'yellow' },
+  { character: '🕵️', object: '🔎', face: '😐', characterColor: 'purple', faceColor: 'blue' },
+  { character: '🍴', object: '🍰', face: '😬', characterColor: 'coral', faceColor: 'teal' },
+  { character: '👑', object: '🔄', face: '😳', characterColor: 'yellow', faceColor: 'coral' },
+  { character: '👻', object: '🪞', face: '😱', characterColor: 'blue', faceColor: 'purple' },
+  { character: '🤖', object: '💛', face: '😐', characterColor: 'purple', faceColor: 'teal' },
+  { character: '🧜', object: '🏖️', face: '😬', characterColor: 'teal', faceColor: 'coral' },
+  { character: '🦸', object: '🚪', face: '😮', characterColor: 'coral', faceColor: 'blue' },
+  { character: '🦴', object: '📺', face: '😮', characterColor: 'coral', faceColor: 'yellow' },
+  { character: '🧭', object: '🗺️', face: '😕', characterColor: 'green', faceColor: 'purple' },
+  { character: '☃️', object: '☀️', face: '😨', characterColor: 'blue', faceColor: 'teal' },
+  { character: '👽', object: '🥒', face: '😖', characterColor: 'green', faceColor: 'green' },
+  { character: '🤡', object: '🔴', face: '😟', characterColor: 'pink', faceColor: 'blue' },
+  { character: '☠️', object: '🧦', face: '😕', characterColor: 'purple', faceColor: 'coral' },
+  { character: '🎩', object: '🥪', face: '😮', characterColor: 'pink', faceColor: 'teal' },
+  { character: '🦖', object: '🧘', face: '😵', characterColor: 'teal', faceColor: 'coral' },
+  { character: '🚢', object: '🐟', face: '😠', characterColor: 'blue', faceColor: 'purple' },
+  { character: '🧝', object: '🍪', face: '😬', characterColor: 'green', faceColor: 'pink' },
+  { character: '📸', object: '🗿', face: '😐', characterColor: 'coral', faceColor: 'teal' }
+].map(item => Object.freeze(item));
+
+export const CHALLENGE_ARTWORK = Object.freeze(Object.fromEntries(
+  EXPRESSIONS.map((challenge, index) => [challenge, challengeArtwork[index]])
+));
