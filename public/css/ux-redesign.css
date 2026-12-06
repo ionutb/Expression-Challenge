@@ -73,6 +73,11 @@ footer{font-family:var(--playful-font);color:#59467f;font-size:.88rem;font-weigh
 .preview img{max-height:250px;border-radius:18px;box-shadow:0 5px 18px #301c5718}
 .preview .remove-image{padding:7px 12px;border:1px solid #d5c6ff;border-radius:999px;background:#f5f0ff;font-family:var(--playful-font)}
 .camera-stage{min-height:280px;border:5px solid #6334ed;border-radius:26px;background:#211448;box-shadow:0 8px 0 #cbb8ff}
+.gesture-countdown{position:absolute;z-index:2;inset:0;display:grid;align-content:center;justify-items:center;gap:7px;background:rgba(28,15,66,.68);color:#fff;text-align:center;pointer-events:none}
+.gesture-countdown[hidden]{display:none!important}
+.gesture-countdown strong{display:grid;place-items:center;width:120px;height:120px;border:5px solid #ffca33;border-radius:50%;background:#6334ed;font:700 4.7rem/1 var(--playful-font);box-shadow:0 7px 0 #4221bd,0 0 0 10px #ffffff25;animation:countdown-pop .35s ease-out}
+.gesture-countdown small{font:600 1.15rem var(--playful-font);text-shadow:0 2px 6px #160b39}
+@keyframes countdown-pop{from{transform:scale(.75);opacity:.5}to{transform:scale(1);opacity:1}}
 .camera-video,.camera-captured{max-height:400px;border-radius:18px}
 .camera-placeholder{color:white}
 .camera-status{color:#39266e}
