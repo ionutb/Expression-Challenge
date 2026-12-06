@@ -1,0 +1,8 @@
+MediaPipe Hand Landmarker model
+
+Model file: hand_landmarker.task
+Source: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+Project: https://github.com/google-ai-edge/mediapipe
+License: Apache License 2.0
+
+The browser package @mediapipe/tasks-vision is also distributed under the Apache License 2.0.

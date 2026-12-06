@@ -11,6 +11,8 @@ Aplicație locală pentru un joc de imitare a expresiilor faciale. Camera web es
 
 Cheia Gemini se configurează numai în `.env` pe server. Nu o introduce în fișierele din `public/`.
 
+În modul webcam, opțiunea „Fotografiază ridicând mâna” activează MediaPipe Hand Landmarker în browser. Detecția caută o palmă deschisă ținută sus aproximativ o secundă; captura manuală rămâne disponibilă. Fișierul video nu este trimis pentru detecție, iar fotografia capturată se transmite numai când jucătorul apasă evaluarea. Biblioteca MediaPipe este servită din pachetul instalat de npm, iar modelul din `public/models/hand_landmarker.task`.
+
 Local, `MOCK_AI=true` returnează imediat un scor aleatoriu. În ecranul rundei, tastele `1`–`5` forțează categoria low, moderate, high, very high sau perfect înainte de evaluare. În producție (`NODE_ENV=production`), serverul folosește întotdeauna Gemini, chiar dacă `MOCK_AI` lipsește sau este setat accidental la `true`.
 
 ### Deploy pe Render

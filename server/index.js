@@ -13,6 +13,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 
 app.disable('x-powered-by');
 if (process.env.RENDER === 'true') app.set('trust proxy', 1);
+app.use('/vendor/mediapipe', express.static(path.resolve(here, '../node_modules/@mediapipe/tasks-vision')));
 app.use(express.static(path.resolve(here, '../public')));
 app.use('/api', narrationRoute);
 app.use('/api', evaluateRoute);

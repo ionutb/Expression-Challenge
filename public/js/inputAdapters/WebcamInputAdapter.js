@@ -6,6 +6,12 @@ export class WebcamInputAdapter extends BaseInputAdapter {
   #file = null;
   #previewUrl = null;
   #video = null;
+  #handLandmarker = null;
+  #handLandmarkerPromise = null;
+  #gestureEnabled = false;
+  #gestureFrame = 0;
+  #gestureHoldStarted = null;
+  #lastGestureCheck = 0;
 
   get mode() { return 'webcam'; }
   get image() { return this.#file; }
@@ -14,13 +20,17 @@ export class WebcamInputAdapter extends BaseInputAdapter {
   mount(container) {
     this.#root = container;
     const captured = Boolean(this.#file && this.#previewUrl);
-    container.innerHTML = `<div class="camera-adapter"><div class="camera-stage"><video class="camera-video ${captured?'hidden':''}" autoplay muted playsinline aria-label="Previzualizare cameră"></video><img class="camera-captured ${captured?'':'hidden'}" alt="Fotografia capturată"><div class="camera-placeholder ${captured?'hidden':''}"><span aria-hidden="true">📷</span><strong>Se pornește camera…</strong></div><p class="camera-status" role="status">${captured?'Fotografia este gata pentru evaluare.':''}</p></div><button type="button" class="button camera-capture ${captured?'hidden':''}">Fă fotografia <span>●</span></button><p class="camera-help">Camera rămâne pe dispozitivul tău; fotografia se trimite doar la evaluare.</p></div>`;
+    container.innerHTML = `<div class="camera-adapter"><div class="camera-stage"><video class="camera-video ${captured?'hidden':''}" autoplay muted playsinline aria-label="Previzualizare cameră"></video><img class="camera-captured ${captured?'':'hidden'}" alt="Fotografia capturată"><div class="camera-placeholder ${captured?'hidden':''}"><span aria-hidden="true">📷</span><strong>Se pornește camera…</strong></div><p class="camera-status" role="status" aria-live="polite">${captured?'Fotografia este gata pentru evaluare.':''}</p></div>${captured?'':`<label class="gesture-option"><input class="gesture-toggle" type="checkbox"><span class="gesture-switch" aria-hidden="true"></span><span class="gesture-option-copy"><strong>Fotografiază ridicând mâna</strong><small>Ține palma deschisă sus timp de o secundă</small></span><span class="gesture-badge">Opțional</span></label>`}<button type="button" class="button camera-capture ${captured?'hidden':''}">Fă fotografia <span>●</span></button><p class="camera-help">Detecția gestului rulează local; fotografia se face automat când ridici palma. Butonul rămâne disponibil.</p></div>`;
     this.#video = container.querySelector('.camera-video');
     if (captured) {
       container.querySelector('.camera-captured').src = this.#previewUrl;
       return;
     }
     container.querySelector('.camera-capture').addEventListener('click', () => this.#capture());
+    container.querySelector('.gesture-toggle').addEventListener('change', event => {
+      event.target.closest('.gesture-option')?.classList.toggle('is-enabled', event.target.checked);
+      void this.#setGestureEnabled(event.target.checked);
+    });
     void this.#startCamera();
   }
 
@@ -45,7 +55,7 @@ export class WebcamInputAdapter extends BaseInputAdapter {
       video.srcObject = stream;
       await video.play();
       this.#root?.querySelector('.camera-placeholder')?.classList.add('hidden');
-      status.textContent = 'Ești gata? Apasă butonul pentru a captura fotografia.';
+      if (!this.#gestureEnabled) status.textContent = 'Ești gata? Apasă butonul sau ridică mâna pentru a fotografia.';
     } catch (error) {
       if (this.#video !== video) return;
       const message = error?.name === 'NotAllowedError'
@@ -58,6 +68,114 @@ export class WebcamInputAdapter extends BaseInputAdapter {
     }
   }
 
+  async #loadHandLandmarker() {
+    if (this.#handLandmarker) return this.#handLandmarker;
+    if (!this.#handLandmarkerPromise) {
+      this.#handLandmarkerPromise = (async () => {
+        const { FilesetResolver, HandLandmarker } = await import('/vendor/mediapipe/vision_bundle.mjs');
+        const vision = await FilesetResolver.forVisionTasks('/vendor/mediapipe/wasm');
+        const landmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: '/models/hand_landmarker.task' },
+          runningMode: 'VIDEO',
+          numHands: 1,
+          minHandDetectionConfidence: 0.55,
+          minHandPresenceConfidence: 0.55,
+          minTrackingConfidence: 0.5
+        });
+        if (!this.#root) {
+          landmarker.close();
+          return null;
+        }
+        this.#handLandmarker = landmarker;
+        return landmarker;
+      })().catch(error => {
+        this.#handLandmarkerPromise = null;
+        throw error;
+      });
+    }
+    return this.#handLandmarkerPromise;
+  }
+
+  async #setGestureEnabled(enabled) {
+    this.#gestureEnabled = enabled;
+    this.#gestureHoldStarted = null;
+    const status = this.#root?.querySelector('.camera-status');
+    if (!enabled) {
+      this.#stopGestureLoop();
+      if (status) status.textContent = 'Detecția gestului este oprită. Poți folosi butonul pentru fotografie.';
+      return;
+    }
+    if (status) status.textContent = 'Se încarcă detecția locală a mâinii…';
+    try {
+      const landmarker = await this.#loadHandLandmarker();
+      if (!this.#gestureEnabled || !landmarker) return;
+      if (status) status.textContent = 'Ridică palma deschisă în partea de sus a imaginii și ține-o o secundă.';
+      this.#lastGestureCheck = 0;
+      this.#gestureFrame = requestAnimationFrame(time => this.#checkRaisedHand(time));
+    } catch (error) {
+      if (!this.#gestureEnabled) return;
+      this.#gestureEnabled = false;
+      const toggle = this.#root?.querySelector('.gesture-toggle');
+      if (toggle) toggle.checked = false;
+      toggle?.closest('.gesture-option')?.classList.remove('is-enabled');
+      if (status) status.textContent = 'Detecția gestului nu a pornit. Poți fotografia în continuare cu butonul.';
+    }
+  }
+
+  #stopGestureLoop() {
+    if (this.#gestureFrame) cancelAnimationFrame(this.#gestureFrame);
+    this.#gestureFrame = 0;
+    this.#gestureHoldStarted = null;
+  }
+
+  #isRaisedOpenPalm(landmarks) {
+    if (!landmarks || landmarks.length < 21) return false;
+    const palmCenterY = (landmarks[0].y + landmarks[5].y + landmarks[9].y + landmarks[13].y + landmarks[17].y) / 5;
+    const wristBelowKnuckles = landmarks[0].y > landmarks[9].y;
+    const extendedFingers = [[8, 6], [12, 10], [16, 14], [20, 18]]
+      .filter(([tip, joint]) => landmarks[tip].y < landmarks[joint].y - 0.015).length;
+    return palmCenterY < 0.4 && wristBelowKnuckles && extendedFingers >= 3;
+  }
+
+  #checkRaisedHand(time) {
+    if (!this.#gestureEnabled || !this.#video || !this.#handLandmarker) return;
+    if (this.#video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && time - this.#lastGestureCheck >= 180) {
+      this.#lastGestureCheck = time;
+      try {
+        const result = this.#handLandmarker.detectForVideo(this.#video, time);
+        const raised = result.landmarks?.some(hand => this.#isRaisedOpenPalm(hand)) || false;
+        const status = this.#root?.querySelector('.camera-status');
+        if (!raised) {
+          this.#gestureHoldStarted = null;
+          if (status) status.textContent = 'Ridică palma deschisă în partea de sus a imaginii și ține-o o secundă.';
+        } else {
+          this.#gestureHoldStarted ??= time;
+          const heldFor = time - this.#gestureHoldStarted;
+          if (heldFor >= 900) {
+            if (status) status.textContent = 'Am detectat mâna ridicată! Fac fotografia…';
+            this.#gestureEnabled = false;
+            this.#stopGestureLoop();
+            const toggle = this.#root?.querySelector('.gesture-toggle');
+            if (toggle) toggle.checked = false;
+            void this.#capture();
+            return;
+          }
+          if (status) status.textContent = 'Te-am văzut! Ține palma ridicată…';
+        }
+      } catch {
+        this.#gestureEnabled = false;
+        this.#stopGestureLoop();
+        const toggle = this.#root?.querySelector('.gesture-toggle');
+        if (toggle) toggle.checked = false;
+        toggle?.closest('.gesture-option')?.classList.remove('is-enabled');
+        const status = this.#root?.querySelector('.camera-status');
+        if (status) status.textContent = 'Detecția s-a oprit. Poți fotografia cu butonul.';
+        return;
+      }
+    }
+    this.#gestureFrame = requestAnimationFrame(nextTime => this.#checkRaisedHand(nextTime));
+  }
+
   async #capture() {
     const video = this.#video;
     const status = this.#root?.querySelector('.camera-status');
@@ -65,6 +183,10 @@ export class WebcamInputAdapter extends BaseInputAdapter {
       if (status) status.textContent = 'Așteaptă să apară imaginea camerei și încearcă din nou.';
       return;
     }
+    this.#gestureEnabled = false;
+    this.#stopGestureLoop();
+    const gestureToggle = this.#root?.querySelector('.gesture-toggle');
+    if (gestureToggle) gestureToggle.checked = false;
     const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(video.videoWidth * scale);
@@ -94,8 +216,12 @@ export class WebcamInputAdapter extends BaseInputAdapter {
   }
 
   destroy() {
+    this.#gestureEnabled = false;
+    this.#stopGestureLoop();
     this.reset();
     this.#stopStream();
+    this.#handLandmarker?.close();
+    this.#handLandmarker = null;
     this.#video = null;
     this.#root?.replaceChildren();
     this.#root = null;
