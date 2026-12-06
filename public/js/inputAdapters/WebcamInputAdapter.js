@@ -20,7 +20,7 @@ export class WebcamInputAdapter extends BaseInputAdapter {
   mount(container) {
     this.#root = container;
     const captured = Boolean(this.#file && this.#previewUrl);
-    container.innerHTML = `<div class="camera-adapter"><div class="camera-stage"><video class="camera-video ${captured?'hidden':''}" autoplay muted playsinline aria-label="Previzualizare cameră"></video><img class="camera-captured ${captured?'':'hidden'}" alt="Fotografia capturată"><div class="camera-placeholder ${captured?'hidden':''}"><span aria-hidden="true">📷</span><strong>Se pornește camera…</strong></div><p class="camera-status" role="status" aria-live="polite">${captured?'Fotografia este gata pentru evaluare.':''}</p></div>${captured?'':`<label class="gesture-option"><input class="gesture-toggle" type="checkbox"><span class="gesture-switch" aria-hidden="true"></span><span class="gesture-option-copy"><strong>Fotografiază ridicând mâna</strong><small>Ține palma deschisă sus timp de o secundă</small></span><span class="gesture-badge">Opțional</span></label>`}<button type="button" class="button camera-capture ${captured?'hidden':''}">Fă fotografia <span>●</span></button><p class="camera-help">Detecția gestului rulează local; fotografia se face automat când ridici palma. Butonul rămâne disponibil.</p></div>`;
+    container.innerHTML = `<div class="camera-adapter"><div class="camera-stage"><video class="camera-video ${captured?'hidden':''}" autoplay muted playsinline aria-label="Previzualizare cameră"></video><img class="camera-captured ${captured?'':'hidden'}" alt="Fotografia capturată"><div class="camera-placeholder ${captured?'hidden':''}"><span aria-hidden="true">📷</span><strong>Se pornește camera…</strong></div><p class="camera-status" role="status" aria-live="polite">${captured?'Fotografia este gata pentru evaluare.':''}</p></div>${captured?'':`<label class="gesture-option is-enabled"><input class="gesture-toggle" type="checkbox" checked><span class="gesture-switch" aria-hidden="true"></span><span class="gesture-option-copy"><strong>Fotografiază ridicând mâna</strong><small>Activ implicit · ține palma deschisă sus o secundă</small></span><span class="gesture-badge">Activ</span></label>`}<button type="button" class="button camera-capture ${captured?'hidden':''}">Fă fotografia <span>●</span></button><p class="camera-help">Detecția gestului rulează local; fotografia se face automat când ridici palma. Butonul rămâne disponibil.</p></div>`;
     this.#video = container.querySelector('.camera-video');
     if (captured) {
       container.querySelector('.camera-captured').src = this.#previewUrl;
@@ -32,6 +32,7 @@ export class WebcamInputAdapter extends BaseInputAdapter {
       void this.#setGestureEnabled(event.target.checked);
     });
     void this.#startCamera();
+    void this.#setGestureEnabled(true);
   }
 
   async #startCamera() {
