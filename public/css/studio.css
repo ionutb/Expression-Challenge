@@ -230,7 +230,8 @@ img { display: block; }
 .judge-face { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--judge-color); font-size: 1.9rem; line-height: 1; }
 .judge-granny { --judge-color: #f7c6cf; }
 .judge-count { --judge-color: #cfc4e8; }
-.judge-robot { --judge-color: #b5e0dc; }
+.judge-jeanClaude { --judge-color: #ffe0a3; }
+.judge-jimmy { --judge-color: #b5e0dc; }
 .judge p { line-height: 1.2; }
 .judge p strong { display: block; color: var(--ink-soft); font-size: .82rem; }
 .judge p span { font: 700 1.05rem/1.2 var(--display); }
@@ -238,7 +239,7 @@ img { display: block; }
 .judge p span { animation: jury-in .3s ease-out backwards; animation-delay: calc(var(--judge-ms) + .35s); }
 .judge .paddle { animation: paddle-up .45s cubic-bezier(.3, 1.6, .6, 1) backwards; animation-delay: calc(var(--judge-ms) + .35s); }
 .has-jury .verdict, .has-jury .feedback { animation: jury-in .35s ease-out backwards; animation-delay: var(--jury-ms); }
-.confetti:has(~ .has-jury) i { animation-delay: calc(var(--delay) + 2.7s); }
+.confetti:has(~ .has-jury) i { animation-delay: calc(var(--delay) + 3.2s); }
 .has-jury .verdict { display: flex; align-items: center; justify-content: center; gap: 16px; }
 .has-jury .verdict > div:last-child { gap: 4px; justify-items: start; text-align: left; }
 .has-jury .score-ring { flex: none; width: 112px; height: 112px; border-width: 9px; }
@@ -298,6 +299,16 @@ img { display: block; }
 /* Nearly square windows: the host is only as tall as the column allows, so he stays level with the bubble. */
 @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 5/4) {
   .round-layout .host { height: auto; }
+}
+
+/* Low laptop windows: four judges, the total and the button still fit. */
+@media (min-aspect-ratio: 3/4) and (max-height: 720px) {
+  .has-jury.result-layout { padding-block: 10px; }
+  .has-jury .result-card { gap: 6px; padding-block: 12px; }
+  .has-jury .jury { gap: 4px; }
+  .has-jury .judge { padding-block: 2px; }
+  .has-jury .score-ring { width: 88px; height: 88px; border-width: 7px; }
+  .has-jury .score-ring strong { font-size: 2.1rem; }
 }
 
 /* Portrait: phones and upright tablets. Squarer windows keep the landscape layout. */
@@ -373,7 +384,7 @@ img { display: block; }
   .result-card { width: min(100%, 520px); gap: 9px; padding: 14px 18px; }
   .result-card .button { width: 100%; }
   .score-ring { width: 118px; height: 118px; border-width: 9px; }
-  .has-jury .result-photo .studio-frame { width: min(46vw, 24vh); }
+  .has-jury .result-photo .studio-frame { width: min(46vw, 19vh); }
   .has-jury .score-ring { width: 88px; height: 88px; border-width: 7px; }
   .has-jury .score-ring strong { font-size: 2.1rem; }
   .has-jury .score-ring span { font-size: .8rem; line-height: 1; }
@@ -409,7 +420,14 @@ img { display: block; }
   .result-layout { gap: 6px; padding: 8px 12px; }
   .result-photo .studio-frame { width: 20vh; }
   .has-jury .result-photo .studio-frame { width: 15vh; }
-  .has-jury .score-ring { width: 78px; height: 78px; }
+  .has-jury .score-ring { width: 72px; height: 72px; border-width: 6px; }
+  .has-jury .score-ring strong { font-size: 1.8rem; }
+  .has-jury .result-player .avatar { width: 30px; height: 30px; }
+  .jury { gap: 4px; }
+  .judge { grid-template-columns: 38px minmax(0, 1fr) 40px; padding-block: 2px; }
+  .judge-face { width: 38px; height: 38px; font-size: 1.45rem; }
+  .judge p span { font-size: .92rem; }
+  .paddle { width: 38px; height: 38px; border-width: 3px; font-size: 1.25rem; }
   .result-photo figcaption { font-size: .92rem; padding: 3px 12px; }
   .result-card { gap: 5px; padding: 8px 16px; }
   .score-ring { width: 92px; height: 92px; border-width: 7px; }

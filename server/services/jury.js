@@ -1,4 +1,4 @@
-// Three judges, each with their own taste, grade the face movements that Gemini saw in the photo.
+// Four judges, each with their own taste, grade the face movements that Gemini saw in the photo.
 // No extra AI call: the movements come with the score.
 import fs from 'node:fs';
 import { EXPRESSIONS } from '../../public/js/challenges.js';
@@ -10,9 +10,10 @@ const RECIPES = JSON.parse(fs.readFileSync(new URL('../data/juryRecipes.json', i
 const JUDGES = Object.freeze({
   granny: { clear: 55, lowest: 5, drama: 0 },
   count: { clear: 90, lowest: 3, drama: 0 },
-  robot: { clear: 75, lowest: 3, drama: 0.25 }
+  jeanClaude: { clear: 75, lowest: 3, drama: 0.25 },
+  jimmy: { clear: 70, lowest: 4, drama: 0 }
 });
-// A face made for another judge still counts, a little less. Otherwise nobody could please all three.
+// A face made for another judge still counts, a little less. Otherwise nobody could please them all.
 const OTHER_TASTE = 0.9;
 // The judges' tastes differ, so an excellent face stops just short of 100.
 const PERFECT_FROM = 95;
@@ -47,7 +48,7 @@ function grade(judge, moves, tastes) {
   return { id: judge, grade: lowest + Math.round(quality * (10 - lowest)), hints: findHints(moves, taste, clear) };
 }
 
-/** @returns the three grades, or null when the story is unknown or the movements are missing. */
+/** @returns the grades of all judges, or null when the story is unknown or the movements are missing. */
 export function askJury(targetExpression, moves) {
   const tastes = RECIPES[EXPRESSIONS.indexOf(targetExpression)];
   if (!tastes || !moves) return null;

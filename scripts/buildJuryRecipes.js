@@ -2,9 +2,9 @@
 // Each file answers the same prompt (design/gemini-recipes/prompt.txt), so the judges really disagree.
 import fs from 'node:fs';
 
-const SOURCES = { granny: 'chatgpt.json', count: 'gemini-code-1798670141800.json', robot: 'grok.json' };
+const SOURCES = { granny: 'chatgpt.json', count: 'grok.json', jeanClaude: 'claude.json', jimmy: 'gemini-code-1798670141800.json' };
 // Answers that miss the story, replaced with the ones from claude.json.
-const REPLACED = { robot: [16] };
+const REPLACED = { count: [16] };
 
 const read = file => JSON.parse(fs.readFileSync(new URL(`../specs/${file}`, import.meta.url), 'utf8').replace(/^\uFEFF/, ''));
 const spare = read('claude.json');

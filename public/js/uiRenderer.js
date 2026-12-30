@@ -45,7 +45,7 @@ const MOCK_SCORE_KEYS = Object.freeze({
 const MIN_REVEAL_MS = 4500;
 
 // The judges raise their paddles one after the other, then the total appears. The same times are in studio.css.
-const JUDGE_STEP_MS = 900;
+const JUDGE_STEP_MS = 800;
 
 const icon = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 const ICONS = Object.freeze({

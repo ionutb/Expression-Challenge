@@ -1,5 +1,5 @@
 // How the judges look and talk. Their grades come from the server (server/services/jury.js).
-// Names and pictures are provisional: change them here. `standIn` is shown until a judge has a picture.
+// `standIn` is shown until a judge has a picture.
 const JUDGES = Object.freeze({
   granny: {
     name: 'Bunica Zâmbilica',
@@ -15,12 +15,19 @@ const JUDGES = Object.freeze({
     good: ['Hm. Acceptabil.', 'Nu e rău. Nu e rău deloc.'],
     hint: text => `Hm! ${text}!`
   },
-  robot: {
-    name: 'Robotul Bip',
-    standIn: '🤖',
-    great: ['Bip-bip! Grimasă maximă!', 'Alertă! Prea tare!', 'Circuitele mele aplaudă!'],
-    good: ['Bip! Grimasă detectată!', 'Calcul făcut: îmi place!'],
-    hint: text => `Bip! ${text}!`
+  jeanClaude: {
+    name: 'Jean Claude',
+    standIn: '😎',
+    great: ['Oh là là! Magnifique!', 'Voilà! Grimasă de campion!', 'Formidable, mon ami!'],
+    good: ['Très bien, mon ami!', 'Pas mal! Ai stil!'],
+    hint: text => `Mon ami, ${text[0].toLocaleLowerCase('ro')}${text.slice(1)}!`
+  },
+  jimmy: {
+    name: 'Jimmy',
+    standIn: '🦗',
+    great: ['Cri-cri! Sar în sus de bucurie!', 'Ascultă-ți greierul: ești grozav!', 'Cri-cri-bravo!'],
+    good: ['Cri-cri! Frumos lucrat!', 'Greierul aprobă!'],
+    hint: text => `Cri-cri! ${text}!`
   }
 });
 
