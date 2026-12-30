@@ -5,6 +5,7 @@ import { getPlayerNameAudio } from './playerNameAudioCache.js';
 import { CHALLENGE_ARTWORK } from './challenges.js';
 import { isFamilyCodeError } from './familyCode.js';
 import { introduceJury } from './jury.js';
+import { openPhoto } from './photoViewer.js';
 
 const BACKGROUND_TRACKS = [
   'alexguz-funky-groove-279018.mp3',
@@ -153,6 +154,7 @@ export class UIRenderer {
       if (action === 'next') { this.#rememberCurrentPhoto(); this.adapter.reset(); this.actions.onNext(); }
       if (action === 'restart') { this.#clearPhotos(); this.adapter.reset(); this.actions.onRestart(); }
       if (action === 'retry') this.engine.dismissError();
+      if (action === 'open-photo') this.#openMemory(Number(event.target.closest('[data-round]').dataset.round));
     });
     window.addEventListener('keydown', event => {
       const cheat = MOCK_SCORE_KEYS[event.key];
@@ -199,6 +201,13 @@ export class UIRenderer {
     if (!this.roundImages.has(round)) return '';
     if (!this.photoUrls.has(round)) this.photoUrls.set(round, URL.createObjectURL(this.roundImages.get(round)));
     return this.photoUrls.get(round);
+  }
+  #openMemory(round) {
+    for (const player of this.engine.getSnapshot().players) {
+      const result = player.results.find(item => item.round === round);
+      const photo = this.roundImages.get(round);
+      if (result && photo) openPhoto({ photo, story: result.targetExpression, player: player.name, score: result.score });
+    }
   }
   #clearPhotos() {
     for (const url of this.photoUrls.values()) URL.revokeObjectURL(url);
@@ -628,7 +637,7 @@ export class UIRenderer {
       const memories = player.results.map(result => {
         const url = this.#photoUrl(result.round);
         if (!url) return '';
-        return `<figure class="memory"><img src="${escapeHtml(url)}" alt="Grimasa jucătorului ${escapeHtml(player.name)}"><figcaption><strong>${escapeHtml(result.targetExpression)}</strong><span>${result.score} puncte</span></figcaption></figure>`;
+        return `<button class="memory" type="button" data-action="open-photo" data-round="${result.round}"><img src="${escapeHtml(url)}" alt="Mărește poza:"><span class="memory-caption"><strong>${escapeHtml(result.targetExpression)}</strong><span>${result.score} puncte</span></span></button>`;
       }).join('');
       return `<section class="gallery-group"><h3>${avatar(player.index)} ${escapeHtml(player.name)}</h3><div class="memory-grid">${memories || '<p>Nu există fotografii salvate pentru acest jucător.</p>'}</div></section>`;
     }).join('');
@@ -647,7 +656,7 @@ export class UIRenderer {
             <ol class="leaderboard">${leaders}</ol>
             <button class="button primary" type="button" data-action="restart">Joacă din nou ${ICONS.retry}</button>
           </section>
-          <section class="panel memories"><h2>Galeria jocului</h2><div class="gallery-groups">${galleries}</div></section>
+          <section class="panel memories"><h2>Galeria jocului</h2><p class="gallery-tip">Atinge o poză ca să o mărești și să o salvezi.</p><div class="gallery-groups">${galleries}</div></section>
         </div>
       </main>`);
   }

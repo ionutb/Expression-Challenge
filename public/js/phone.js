@@ -28,6 +28,8 @@ export function connectPhone(engine, renderer) {
   const { App } = globalThis.Capacitor.Plugins;
 
   App?.addListener('backButton', () => {
+    const viewer = document.querySelector('.photo-viewer');
+    if (viewer) return viewer.close();
     const { state } = engine.getSnapshot();
     if (state === GAME_STATES.IDLE_SETUP) App.minimizeApp();
     else if (state === GAME_STATES.GAME_OVER) renderer.leaveGame();

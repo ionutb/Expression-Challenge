@@ -58,6 +58,20 @@ img { display: block; }
 .button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--action-dark); }
 
 .panel { border: 5px solid var(--cream-dark); border-radius: 28px; background: var(--cream); box-shadow: 0 14px 34px #0005; }
+/* The photo exactly as it is saved, as large as the screen allows. */
+.photo-viewer { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 12px 12px 22px; border: 0; background: #0b2430f2; color: var(--cream); }
+.photo-viewer[open] { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.photo-viewer:focus { outline: none; }
+.photo-viewer::backdrop { background: none; }
+.viewer-close { align-self: flex-end; display: grid; place-items: center; width: 48px; height: 48px; flex: none; border: 0; border-radius: 50%; background: var(--cream); color: var(--ink); font-size: 1.15rem; cursor: pointer; }
+.viewer-photo { flex: 1; display: grid; place-items: center; width: 100%; min-height: 0; }
+.viewer-photo img { max-width: 100%; max-height: 100%; min-height: 0; border-radius: 4px; box-shadow: 0 14px 40px #000a; animation: pop .25s ease-out; }
+.viewer-photo img:not([src]) { visibility: hidden; }
+.viewer-status { min-height: 1.45em; font-weight: 700; text-align: center; }
+.viewer-actions { display: flex; justify-content: center; gap: 12px; width: min(100%, 460px); }
+.viewer-actions .button { flex: 1; }
+.viewer-actions .button:disabled { filter: grayscale(.7) opacity(.6); cursor: default; }
+
 .leave-dialog { width: min(100% - 40px, 360px); padding: 22px 20px 26px; color: inherit; text-align: center; }
 .leave-dialog::backdrop { background: #0b2430b3; }
 .leave-dialog form { display: grid; gap: 14px; }
@@ -273,10 +287,13 @@ img { display: block; }
 .gallery-group { flex: 1 1 calc(50% - 8px); min-width: min(100%, 300px); padding: 14px; border-radius: 18px; background: #f7e9cf; text-align: center; }
 .gallery-group h3 { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.2rem; }
 .memory-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; }
-.memory { flex: 0 1 calc(50% - 6px); max-width: 240px; margin: 0; padding: 8px 8px 10px; border-radius: 10px; background: #fff; box-shadow: 0 3px 10px #1a2b3c30; }
+.gallery-tip { margin-top: 4px; color: var(--ink-soft); text-align: center; }
+.memory { display: block; flex: 0 1 calc(50% - 6px); max-width: 240px; margin: 0; padding: 8px 8px 10px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 3px 10px #1a2b3c30; color: inherit; font: inherit; cursor: pointer; transition: transform .12s; }
+.memory:hover { transform: translateY(-3px) rotate(-1deg); }
+.memory:active { transform: scale(.97); }
 .memory img { width: 100%; aspect-ratio: 4 / 3; border-radius: 5px; object-fit: cover; }
-.memory figcaption { display: grid; gap: 3px; margin-top: 8px; font-size: .86rem; line-height: 1.25; }
-.memory figcaption span { color: var(--ink-soft); font-weight: 700; }
+.memory-caption { display: grid; gap: 3px; margin-top: 8px; font-size: .86rem; line-height: 1.25; }
+.memory-caption span { color: var(--ink-soft); font-weight: 700; }
 .gallery-group:only-child .memory { flex-basis: calc(33.33% - 8px); max-width: 300px; }
 
 .confetti { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }

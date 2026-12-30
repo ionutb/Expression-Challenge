@@ -60,6 +60,15 @@ După fiecare poză, patru jurați dau note până la 10. Gemini întoarce odat�
 - Gusturile vin din `specs/`: răspunsurile mai multor modele la `design/gemini-recipes/prompt.txt`. După o modificare acolo, rulează `node scripts/buildJuryRecipes.js`.
 - În modul mock, mișcările feței sunt simulate, dar notele se calculează la fel ca în jocul real.
 
+## Salvarea pozelor
+
+Pe ecranul final, o atingere pe o poză din galerie o deschide pe tot ecranul, cu ramă polaroid, povestea, porecla și scorul (`public/js/polaroid.js` o desenează, `public/js/photoViewer.js` o arată). Imaginea afișată este exact cea salvată.
+
+- **Web:** „Salvează” descarcă un JPEG. „Trimite” apare numai unde browserul poate trimite fișiere.
+- **Android:** codul nativ din `PhotoKeeper.java` salvează în galerie, în albumul „Expression Challenge”, și deschide meniul de trimitere. Salvarea cere Android 10; pe versiuni mai vechi rămâne „Trimite”.
+
+Pozele nu se salvează singure: dispar când începe un joc nou sau se închide jocul.
+
 ## Cameră web și upload de test
 
 Camera web este activată implicit prin flagul `WEBCAM_INPUT_ENABLED` din `public/js/config.js`. Pentru a testa upload-ul static, deschide aplicația cu `http://localhost:3000/?input=file`. Camera cere permisiune în browser și funcționează pe `localhost` sau într-un context HTTPS. Captura este redusă local la cel mult 1280 px și transmisă prin același contract `File` folosit de adapterul de fișiere.
