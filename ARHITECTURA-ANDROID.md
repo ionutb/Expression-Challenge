@@ -1,6 +1,6 @@
 # Arhitectura aplicației Android
 
-Stare: **propunere, nimic implementat**. Scris la 30 decembrie 2026.
+Stare: **propunere, nimic implementat**. Scris la 30 decembrie 2026, actualizat la 31 decembrie 2026.
 
 ## Pe scurt
 
@@ -9,7 +9,7 @@ Stare: **propunere, nimic implementat**. Scris la 30 decembrie 2026.
 - **Build rapid:** în dezvoltare, aplicația de pe telefon încarcă jocul de pe PC. Pentru modificări de joc nu se face build Android, doar se reîncarcă pagina.
 - **Build Android:** numai când se schimbă ceva nativ sau când pregătim o versiune de distribuit.
 - **Distribuție:** APK instalat direct pe telefoanele familiei. Aplicația nu va fi publicată în Google Play.
-- **De decis:** cine evaluează grimasa, Gemini sau telefonul (vezi secțiunea 2).
+- **Scorul:** aplicația trimite poza la același backend ca jocul web, care o evaluează cu Gemini (vezi secțiunea 2).
 
 ## 1. Ce tehnologie și de ce
 
@@ -36,25 +36,37 @@ Capacitor nu înseamnă interfață scrisă în Kotlin: aplicația se instaleaz�
 
 Pentru build din terminal setăm `JAVA_HOME` la `E:\Android Studio\jbr` și `ANDROID_HOME` la `E:\AndroidSDK`. Că Java 25 merge cu această combinație se confirmă la primul build.
 
-## 2. Decizia principală: cine evaluează grimasa
+## 2. Cine evaluează grimasa: același backend ca pe web
 
-Aplicația este doar pentru familie, deci regulile Google Play nu se aplică. Rămân trei lucruri legate de Gemini:
+**Decis la 31 decembrie 2026:** aplicația Android folosește backendul jocului web. Trimite poza la `POST /api/evaluate`, în același format, și primește același răspuns.
 
-- **Termenii API-ului** (în vigoare din 23 martie 2026) interzic folosirea în aplicații destinate persoanelor sub 18 ani sau probabil accesate de ele. În ce am citit nu apare o excepție pentru uz privat.
-- **Fotografiile copiilor:** pe varianta gratuită, Google poate folosi conținutul trimis pentru îmbunătățirea produselor, iar oameni îl pot vedea. Pe varianta plătită nu îl folosește pentru îmbunătățirea produselor, dar îl păstrează o perioadă limitată.
-- **Site-ul de pe Render este public**, chiar dacă APK-ul nu este: cine găsește adresa poate consuma creditele. Dacă rămâne Gemini, serverul are nevoie de un cod de familie și de o limită de cereri.
+```text
+joc web ──────────┐
+                  ├──►  /api/evaluate (serverul de pe Render)  ──►  Gemini
+aplicația Android ┘
+```
 
-**Recomandare: evaluarea direct pe telefon**, cu MediaPipe Face Landmarker. Este în aceeași bibliotecă pe care o folosim deja pentru mână și dă valori pentru mișcările feței: gură deschisă, sprâncene ridicate, zâmbet, ochi închiși.
+- Scorurile și feedbackul vin din același loc pe web și pe Android, iar o îmbunătățire făcută pe server ajunge la ambele fără APK nou.
+- Cheia Gemini rămâne numai pe server.
+- Aplicația are nevoie de internet pentru scor. Fără conexiune, păstrează poza și oferă „Încearcă din nou”.
+- Dacă serverul de pe Render se oprește când nu e folosit, primul scor poate întârzia. Aplicația apelează `/api/config` la pornire, ca să îl trezească din timp.
 
-- Fotografia nu mai pleacă de pe telefon.
-- Nu mai consumă credite și poate merge fără internet.
-- Fiecare provocare are nevoie de o „rețetă” de expresie. Exemplu: speriat = gură deschisă + ochi mari + sprâncene ridicate.
-- Feedbackul vine din replici scrise dinainte, nu mai e generat.
-- Aplicația crește cu încă un model.
+### Obligatoriu pe server înainte de prima versiune
 
-Evaluarea ar sta în spatele unei interfețe comune (`evaluateImage`), ca să putem schimba metoda fără să atingem ecranele. Merită un prototip mic, pe web, **înainte** de aplicația Android: dacă scorurile nu par corecte, aflăm devreme.
+1. **Cod de familie** (făcut pe server și în jocul web): se introduce o singură dată în aplicație și se trimite la fiecare cerere. Nu se scrie în APK. Jocul web îl cere și el, altfel adresa publică rămâne deschisă.
+2. **Limită de cereri** pe `/api/evaluate` (făcută): 15 pe minut de la aceeași adresă și 300 pe zi în total.
+3. **Acces pentru originea aplicației** (de făcut) (`https://localhost`), inclusiv pentru antetul cu codul de familie.
 
-Poreclele personalizate folosesc și ele Gemini pentru voce. În aplicație, vocea ar rula numai pentru poreclele deja înregistrate; celelalte apar doar scrise.
+### Riscuri care rămân
+
+- **Termenii Gemini API** (în vigoare din 23 martie 2026) interzic folosirea în aplicații destinate persoanelor sub 18 ani sau probabil accesate de ele. În ce am citit nu apare o excepție pentru uz privat.
+- **Fotografiile pleacă de pe telefon:** pe varianta gratuită, Google poate folosi conținutul trimis pentru îmbunătățirea produselor, iar oameni îl pot vedea. Pe varianta plătită nu îl folosește pentru asta, dar îl păstrează o perioadă limitată.
+
+### Evaluarea pe telefon
+
+Prototipul cu MediaPipe rămâne pe web, pentru comparații cu Gemini (`/proba-grimase.html`). Nu este necesar pentru aplicația Android. Dacă scorurile lui ajung destul de bune, poate deveni variantă fără internet: evaluarea stă în spatele aceleiași funcții, `evaluateImage`, deci ecranele nu se schimbă.
+
+Poreclele personalizate folosesc același backend pentru voce, la fel ca pe web.
 
 Aceasta nu este consultanță juridică.
 
@@ -79,11 +91,11 @@ Expression Challenge/
 ### Ce trebuie adaptat în joc
 
 - **Adresa serverului:** `apiClient.js` și `playerNameAudioCache.js` folosesc acum căi de tip `/api/...`. În aplicație acestea ar căuta serverul pe telefon. Adresa se citește dintr-o configurație: goală pe web, completă în aplicație.
-- **Serverul, dacă rămâne folosit:** trebuie să accepte cereri de la originea aplicației (`https://localhost`). Ruta pentru porecle respinge acum originile străine. Permiterea originii **nu** este autentificare: oricine o poate imita.
-- **Limită de cereri:** `/api/evaluate` nu are niciuna. Dacă rămâne Gemini, este obligatorie, altfel altcineva poate consuma creditele.
+- **Serverul** trebuie să accepte cereri de la originea aplicației (`https://localhost`). Ruta pentru porecle respinge acum originile străine. Permiterea originii **nu** este autentificare: oricine o poate imita.
+- **Codul de familie:** clientul îl trimite deja în antetul `X-Family-Code`; aplicația folosește același ecran (vezi secțiunea 2).
 - **Camera:** permisiunea se declară în manifestul Android. Capacitor o cere utilizatorului când jocul pornește camera. Dacă este refuzată, afișăm un ecran care explică ce e de făcut.
 - **Comportament de telefon:** butonul Înapoi, oprirea camerei și a muzicii când aplicația trece în fundal, ecran care nu se stinge în timpul rundei, spațiu pentru bara de sus și decupajul camerei.
-- **Fonturi:** vin acum de la Google Fonts. Pentru mers fără internet trebuie incluse în aplicație.
+- **Fonturi:** vin acum de la Google Fonts. Le includem în aplicație, ca textele să arate bine și cu internet slab.
 
 Cheia Gemini nu se pune **niciodată** în aplicație: dintr-un APK poate fi extrasă.
 
@@ -164,6 +176,7 @@ Rulate din `mobile/`:
 Protecții:
 
 - `npm run dev` pornește **întotdeauna** serverul cu `MOCK_AI=true`, `NODE_ENV=development` și fără cheie Gemini.
+- Aplicația de dezvoltare folosește numai serverul mock de pe PC. Doar versiunea finală are adresa de pe Render.
 - `npm run release` se oprește dacă în configurație a rămas adresa de dezvoltare. Altfel, aplicația instalată ar porni cu ecran alb.
 - Cheia de semnare și parolele ei nu intră în git. Cheia are nevoie de o copie de siguranță: fără ea, o versiune nouă nu se mai poate instala peste cea veche.
 
@@ -177,22 +190,21 @@ La început, build-urile rulează local. Dacă proiectul crește, adăugăm GitH
 ## 8. Etape
 
 1. **Pregătire:** salvăm în git modificările actuale.
-2. **Prototip de evaluare pe dispozitiv**, pe web: 3–4 provocări, comparate cu ce ne așteptăm.
+2. **Backend pregătit:** codul de familie și limita de cereri sunt făcute; rămâne accesul pentru originea aplicației.
 3. **Aplicația minimă:** Capacitor, camera și un joc întreg pe telefonul real. Măsurăm build-ul și fluiditatea.
 4. **Comportament de telefon:** butonul Înapoi, fundal, permisiuni, iconiță, fonturi incluse.
 5. **Pachetul final:** sunete comprimate, semnare, test pe cel puțin două telefoane.
 6. **Instalare în familie:** APK-ul se copiază pe telefoane și se instalează manual; versiunile noi se instalează peste cea veche.
 
-Etapele 2 și 3 răspund la cele mai mari necunoscute. Dacă una nu iese, revedem planul înainte să investim în rest.
+Etapa 3 răspunde la cea mai mare necunoscută: cât de fluid merg camera și detecția mâinii pe telefon. Dacă nu iese, revedem planul înainte să investim în rest.
 
 ## 9. Decizii de luat
 
 | Decizie | Recomandare | Până când |
 |---|---|---|
-| Evaluare pe telefon sau Gemini | pe telefon | înainte de etapa 3 |
 | Identificatorul aplicației | unul neutru, independent de numele jocului; schimbat mai târziu, Android o vede ca pe altă aplicație | etapa 3 |
 
-Decis: APK doar pentru familie, fără Google Play.
+Decis: APK doar pentru familie, fără Google Play; scorul vine de la același backend ca pe web.
 
 ## Surse
 

@@ -1,3 +1,5 @@
+import { familyHeaders } from './familyCode.js';
+
 const CACHE_VERSION = 'gemini-3.8-flash-tts|en-us-mako|name-v1';
 const memoryCache = new Map();
 const pending = new Map();
@@ -60,7 +62,7 @@ export function getPlayerNameAudio(name) {
     const response = await fetch('/api/narration/name', {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...familyHeaders() },
       body: JSON.stringify({ name: cleanName })
     });
     if (!response.ok) {

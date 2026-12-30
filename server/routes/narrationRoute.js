@@ -1,30 +1,13 @@
 import { Router, json } from 'express';
 import { isMockAIEnabled } from '../services/aiService.js';
+import { requireFamilyCode } from '../services/familyAccess.js';
+import { clientKey, createRateLimiter } from '../services/rateLimiter.js';
 import { getCachedPlayerNameAudio, synthesizePlayerName } from '../services/ttsService.js';
 
 const router = Router();
-const windows = new Map();
-const LIMIT = 8;
-const WINDOW_MS = 60_000;
+const perMinute = createRateLimiter({ limit: 8, windowMs: 60_000 });
 
-function allowSynthesis(ip) {
-  const now = Date.now();
-  const active = (windows.get(ip) || []).filter(timestamp => now - timestamp < WINDOW_MS);
-  if (active.length >= LIMIT) {
-    windows.set(ip, active);
-    return false;
-  }
-  active.push(now);
-  windows.set(ip, active);
-  if (windows.size > 500) {
-    for (const [key, timestamps] of windows) {
-      if (!timestamps.some(timestamp => now - timestamp < WINDOW_MS)) windows.delete(key);
-    }
-  }
-  return true;
-}
-
-router.post('/narration/name', json({ limit: '2kb' }), async (req, res) => {
+router.post('/narration/name', requireFamilyCode, json({ limit: '2kb' }), async (req, res) => {
   const origin = req.get('origin');
   if (origin) {
     try {
@@ -45,7 +28,7 @@ router.post('/narration/name', json({ limit: '2kb' }), async (req, res) => {
     return res.status(503).json({ success: false, error: { message: 'Sinteza numelui este dezactivată în modul mock.' } });
   }
   const cachedAudio = getCachedPlayerNameAudio(name);
-  if (!cachedAudio && !allowSynthesis(req.ip || req.socket.remoteAddress || 'unknown')) {
+  if (!cachedAudio && !perMinute.take(clientKey(req))) {
     return res.status(429).json({ success: false, error: { message: 'Ai cerut prea multe nume într-un minut. Încearcă din nou în scurt timp.' } });
   }
 

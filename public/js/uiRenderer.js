@@ -3,6 +3,7 @@ import { CHALLENGE_AUDIO, PLAYER_NAME_AUDIO, PERFECT_SCORE_AUDIO } from './chall
 import { PLAYER_NICKNAMES } from './playerNicknames.js';
 import { getPlayerNameAudio } from './playerNameAudioCache.js';
 import { CHALLENGE_ARTWORK } from './challenges.js';
+import { isFamilyCodeError } from './familyCode.js';
 
 const BACKGROUND_TRACKS = [
   'alexguz-funky-groove-279018.mp3',
@@ -60,6 +61,11 @@ const STAGE_IMAGES = [
   ...['presenting', 'listening', 'countdown', 'cheering', 'encouraging', 'drumroll', 'amazed', 'oops', 'trophy'].map(hostImage)
 ];
 const avatar = index => `<img class="avatar" src="/images/players/player-${index + 1}.webp" alt="">`;
+const familyCodeInput = (hidden = false) => `
+  <label class="family-code" ${hidden ? 'hidden' : ''}>
+    <span>Codul de familie</span>
+    <input id="family-code" type="text" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false">
+  </label>`;
 const confetti = () => `<div class="confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) =>
   `<i style="--x:${(i * 37) % 100}%;--delay:${((i * 53) % 30) / 10}s;--time:${4 + (i % 5) * 0.6}s"></i>`).join('')}</div>`;
 
@@ -67,7 +73,7 @@ const $ = selector => document.querySelector(selector);
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 export class UIRenderer {
-  constructor(engine, adapter, onStart, onEvaluate, onNext, onRestart, mockAIEnabled = false) {
+  constructor(engine, adapter, onStart, onEvaluate, onNext, onRestart, onFamilyCode, mockAIEnabled = false) {
     this.engine = engine; this.adapter = adapter;
     this.root = $('#app');
     this.roundImages = new Map();
@@ -93,7 +99,8 @@ export class UIRenderer {
     this.challengeAudio.addEventListener('play', () => { this.backgroundMusic.volume = 0.07; });
     this.challengeAudio.addEventListener('ended', () => { this.backgroundMusic.volume = 0.18; });
     this.resultCheerAudio.addEventListener('ended', () => { this.backgroundMusic.volume = 0.18; });
-    this.actions = { onStart, onEvaluate, onNext, onRestart };
+    this.familyCodeNeeded = false;
+    this.actions = { onStart, onEvaluate, onNext, onRestart, onFamilyCode };
     this.engine.addEventListener('change', event => this.render(event.detail));
     this.adapter.addEventListener('ready', () => this.engine.imageReady());
     // The countdown pose holds up three fingers, so it only fits the first second.
@@ -102,8 +109,18 @@ export class UIRenderer {
       this.#setHostPose(remaining === 3 ? 'countdown' : remaining ? 'cheering' : 'listening');
     });
     this.root.addEventListener('submit', event => {
-      if (event.target.id !== 'setup-form') return;
       event.preventDefault();
+      if (event.target.id === 'family-code-form') {
+        void this.#submitFamilyCode(event.target).then(accepted => { if (accepted) this.engine.dismissError(); });
+        return;
+      }
+      if (event.target.id !== 'setup-form') return;
+      if (this.familyCodeNeeded) {
+        // Once the code is accepted, the same form starts the game.
+        const form = event.target;
+        void this.#submitFamilyCode(form).then(accepted => { if (accepted && form.isConnected) form.requestSubmit(); });
+        return;
+      }
       const count = Number($('input[name="player-count"]:checked').value);
       const players = Array.from({ length: count }, (_, i) => $(`#player-${i + 1}`).value);
       try { this.actions.onStart({ players, rounds: Number($('#round-count').value) }); } catch (error) { this.showNotice(error.message); }
@@ -144,6 +161,27 @@ export class UIRenderer {
     });
   }
   showNotice(message) { const el = $('#setup-notice'); if (el) el.textContent = message; }
+  askFamilyCode() {
+    this.familyCodeNeeded = true;
+    this.root.querySelector('#setup-form .family-code')?.removeAttribute('hidden');
+  }
+  async #submitFamilyCode(form) {
+    const button = form.querySelector('[type="submit"]');
+    if (button.disabled) return false;
+    button.disabled = true;
+    this.showNotice('');
+    try {
+      await this.actions.onFamilyCode(form.querySelector('#family-code').value);
+      this.familyCodeNeeded = false;
+      form.querySelector('.family-code').hidden = true;
+      return true;
+    } catch (error) {
+      this.showNotice(error.message);
+      return false;
+    } finally {
+      button.disabled = false;
+    }
+  }
   setMockAIEnabled(enabled) {
     this.mockAIEnabled = Boolean(enabled);
     if (this.engine.getSnapshot().state !== GAME_STATES.IDLE_SETUP) this.render(this.engine.getSnapshot());
@@ -358,6 +396,7 @@ export class UIRenderer {
                 <button type="button" data-step="1" aria-label="Mai multe runde">+</button>
               </div>
             </div>
+            ${familyCodeInput(!this.familyCodeNeeded)}
             <p id="setup-notice" class="notice" role="alert"></p>
             <button class="button primary" type="submit">Să începem! ${ICONS.play}</button>
           </form>
@@ -516,13 +555,20 @@ export class UIRenderer {
     this.#playResultCheer(r.score);
   }
   renderError(state) {
+    // The photo is kept, so after a good code the player goes straight back to it.
+    const needsCode = isFamilyCodeError(state.error?.code);
     this.#show('round', `
       <main class="error-layout">
         ${host('oops')}
         <section class="panel error-card" role="alert">
-          <h1>Ups! Probleme tehnice</h1>
+          <h1>${needsCode ? 'Care e codul?' : 'Ups! Probleme tehnice'}</h1>
           <p>${escapeHtml(state.error?.message || 'Verifică fotografia și încearcă din nou.')}</p>
-          <button class="button primary" type="button" data-action="retry">${ICONS.retry} Înapoi la poză</button>
+          ${needsCode ? `
+          <form id="family-code-form">
+            ${familyCodeInput()}
+            <p id="setup-notice" class="notice" role="alert"></p>
+            <button class="button primary" type="submit">Continuă ${ICONS.next}</button>
+          </form>` : `<button class="button primary" type="button" data-action="retry">${ICONS.retry} Înapoi la poză</button>`}
         </section>
       </main>`);
   }
@@ -561,7 +607,7 @@ export class UIRenderer {
             <ol class="leaderboard">${leaders}</ol>
             <button class="button primary" type="button" data-action="restart">Joacă din nou ${ICONS.retry}</button>
           </section>
-          <section class="panel memories"><h2>Galeria jocului</h2>${galleries}</section>
+          <section class="panel memories"><h2>Galeria jocului</h2><div class="gallery-groups">${galleries}</div></section>
         </div>
       </main>`);
   }

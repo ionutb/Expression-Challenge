@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#133b4a">
+  <meta name="robots" content="noindex">
+  <title>Toate provocările</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/studio.css">
+  <style>
+    .gallery { width: min(100% - 28px, 1500px); margin: 0 auto; padding: 22px 0 40px; }
+    .gallery header { margin-bottom: 18px; color: var(--cream); text-align: center; text-shadow: 0 2px 6px #0008; }
+    .gallery h1 { margin: 0; font: 800 2rem/1.1 var(--display); }
+    .gallery header p { margin: 4px 0 0; font-weight: 700; }
+    .gallery ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+    .card { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 18px; color: var(--ink); background: var(--cream); font: 700 1.05rem/1.35 var(--body); text-align: left; cursor: pointer; }
+    .card:focus-visible, .viewer button:focus-visible { outline: 4px solid var(--marigold); outline-offset: 3px; }
+    .picture { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; background: var(--cream-dark); font-size: 3.4rem; }
+    .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .caption { display: flex; gap: 12px; padding: 14px 16px 16px; }
+    .caption b { color: var(--teal); font: 800 1.3rem/1.1 var(--display); }
+    .missing { display: block; color: var(--action-dark); font-size: .9rem; }
+    .viewer { width: min(94vw, calc((100vh - 210px) * 16 / 9), 1344px); min-width: min(94vw, 340px); max-width: none; max-height: none; padding: 0; overflow: hidden; border: 0; border-radius: 20px; color: var(--ink); background: var(--cream); }
+    .viewer::backdrop { background: #081c24dd; }
+    .viewer .caption { font-size: 1.25rem; font-weight: 700; }
+    .viewer nav { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 16px 16px; }
+    .viewer nav button { flex: 1 1 90px; min-height: 48px; border: 2px solid var(--teal); border-radius: 12px; color: var(--ink); background: #fff; font: 700 1rem var(--body); cursor: pointer; }
+  </style>
+</head>
+<body data-scene="round">
+  <main class="gallery">
+    <header>
+      <h1>Toate provocările</h1>
+      <p id="summary" role="status"></p>
+    </header>
+    <ol></ol>
+  </main>
+  <dialog class="viewer" aria-label="Provocarea mărită">
+    <div id="large"></div>
+    <nav>
+      <button type="button" data-step="-1">Înapoi</button>
+      <button type="button" data-step="1">Următoarea</button>
+      <button type="button" data-close>Închide</button>
+    </nav>
+  </dialog>
+  <script type="module">
+    import { EXPRESSIONS, CHALLENGE_ARTWORK } from '/js/challenges.js';
+
+    const summary = document.querySelector('#summary');
+    const viewer = document.querySelector('.viewer');
+    const large = document.querySelector('#large');
+    const missing = new Set();
+    let settled = 0;
+    let current = 0;
+
+    const element = (tag, className, text = '') => {
+      const node = document.createElement(tag);
+      node.className = className;
+      node.textContent = text;
+      return node;
+    };
+
+    // Picture and text of one challenge; without a picture it shows the same emoji as the game.
+    function fill(target, index, onSettled = () => {}) {
+      const text = EXPRESSIONS[index];
+      const artwork = CHALLENGE_ARTWORK[text];
+      const picture = element('span', 'picture');
+      const caption = element('span', 'caption');
+      const words = element('span', '', text);
+      const image = new Image();
+      image.alt = '';
+      image.onload = () => onSettled(true);
+      image.onerror = () => {
+        picture.textContent = `${artwork.character} ${artwork.object}`;
+        words.append(element('span', 'missing', 'Imaginea lipsește încă'));
+        onSettled(false);
+      };
+      image.src = artwork.image;
+      picture.append(image);
+      caption.append(element('b', '', String(index + 1).padStart(2, '0')), words);
+      target.replaceChildren(picture, caption);
+    }
+
+    function show(index) {
+      current = (index + EXPRESSIONS.length) % EXPRESSIONS.length;
+      fill(large, current);
+      if (!viewer.open) viewer.showModal();
+    }
+
+    EXPRESSIONS.forEach((_, index) => {
+      const item = document.createElement('li');
+      const card = element('button', 'card');
+      card.type = 'button';
+      card.addEventListener('click', () => show(index));
+      fill(card, index, found => {
+        if (!found) missing.add(index + 1);
+        settled += 1;
+        if (settled < EXPRESSIONS.length) return;
+        const list = [...missing].sort((a, b) => a - b).map(number => String(number).padStart(2, '0')).join(', ');
+        summary.textContent = missing.size
+          ? `${EXPRESSIONS.length - missing.size} din ${EXPRESSIONS.length} au imagine. Lipsesc: ${list}.`
+          : `Toate cele ${EXPRESSIONS.length} au imagine.`;
+      });
+      item.append(card);
+      document.querySelector('.gallery ol').append(item);
+    });
+
+    viewer.addEventListener('click', event => {
+      const step = event.target.closest('[data-step]')?.dataset.step;
+      if (step) show(current + Number(step));
+      else if (event.target === viewer || event.target.closest('[data-close]')) viewer.close();
+    });
+    viewer.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    });
+  </script>
+</body>
+</html>

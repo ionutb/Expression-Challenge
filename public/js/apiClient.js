@@ -1,3 +1,5 @@
+import { familyHeaders, saveFamilyCode } from './familyCode.js';
+
 export class ApiError extends Error {
   constructor(message, code = 'NETWORK_ERROR', status = 0) { super(message); this.name = 'ApiError'; this.code = code; this.status = status; }
 }
@@ -10,6 +12,20 @@ export async function getRuntimeConfig() {
   return body.data;
 }
 
+// Asks the server about a code and remembers it on this device when it is right.
+export async function checkFamilyCode(code) {
+  const clean = code.trim();
+  if (!clean) throw new ApiError('Scrie codul de familie ca să poți juca.', 'FAMILY_CODE_REQUIRED');
+  let response;
+  try { response = await fetch('/api/family-code', { method: 'POST', headers: familyHeaders(clean) }); }
+  catch { throw new ApiError('Nu am putut verifica codul. Verifică conexiunea la internet.', 'NETWORK_ERROR'); }
+  if (!response.ok) {
+    const error = (await response.json().catch(() => null))?.error;
+    throw new ApiError(error?.message || 'Nu am putut verifica codul.', error?.code || 'API_ERROR', response.status);
+  }
+  saveFamilyCode(clean);
+}
+
 export async function evaluateImage({ image, targetExpression, language = 'ro', mockScoreTier }) {
   const form = new FormData();
   form.append('image', image, image.name || 'expression.jpg');
@@ -17,7 +33,7 @@ export async function evaluateImage({ image, targetExpression, language = 'ro', 
   form.append('language', language);
   if (mockScoreTier) form.append('mockScoreTier', mockScoreTier);
   let response;
-  try { response = await fetch('/api/evaluate', { method: 'POST', body: form }); }
+  try { response = await fetch('/api/evaluate', { method: 'POST', headers: familyHeaders(), body: form }); }
   catch { throw new ApiError('Conexiunea cu serverul a fost întreruptă. Verifică dacă serverul rulează.', 'NETWORK_ERROR'); }
   let body;
   try { body = await response.json(); } catch { throw new ApiError('Serverul a trimis un răspuns invalid.', 'INVALID_RESPONSE', response.status); }

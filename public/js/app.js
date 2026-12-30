@@ -3,7 +3,8 @@ import { UIRenderer } from './uiRenderer.js';
 import { FileInputAdapter } from './inputAdapters/FileInputAdapter.js';
 import { WebcamInputAdapter } from './inputAdapters/WebcamInputAdapter.js';
 import { INPUT_MODE } from './config.js';
-import { evaluateImage, getRuntimeConfig } from './apiClient.js';
+import { checkFamilyCode, evaluateImage, getRuntimeConfig } from './apiClient.js';
+import { hasFamilyCode, isFamilyCodeError, saveFamilyCode, savedFamilyCode } from './familyCode.js';
 
 // Runs after the result is on screen. Only for real Gemini scores, and never in the way of the game.
 function compareInBackground(comparison) {
@@ -34,7 +35,19 @@ renderer = new UIRenderer(engine, adapter,
     catch (error) { engine.failEvaluation({ message: error.message, code: error.code }); }
   },
   () => engine.nextRound(),
-  () => engine.reset()
+  () => engine.reset(),
+  checkFamilyCode
 );
 renderer.render(engine.getSnapshot());
-void getRuntimeConfig().then(config => renderer.setMockAIEnabled(config.mockAI)).catch(() => {});
+// Without this answer the game still starts; the server then asks for the code at the first score.
+void getRuntimeConfig().then(async config => {
+  renderer.setMockAIEnabled(config.mockAI);
+  if (!config.familyCodeRequired) return;
+  if (!hasFamilyCode()) { renderer.askFamilyCode(); return; }
+  try { await checkFamilyCode(savedFamilyCode()); }
+  catch (error) {
+    if (!isFamilyCodeError(error.code)) return;
+    saveFamilyCode('');
+    renderer.askFamilyCode();
+  }
+}).catch(() => {});

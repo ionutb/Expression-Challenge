@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import evaluateRoute from './routes/evaluateRoute.js';
 import narrationRoute from './routes/narrationRoute.js';
+import { warnAboutFamilyCode } from './services/familyAccess.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
@@ -43,4 +44,7 @@ const server = certFile
     }, app)
   : app;
 
-server.listen(port, () => console.log(`Expression Challenge rulează la ${protocol}://localhost:${port}`));
+server.listen(port, () => {
+  console.log(`Expression Challenge rulează la ${protocol}://localhost:${port}`);
+  warnAboutFamilyCode();
+});

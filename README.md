@@ -19,6 +19,18 @@ Local, `MOCK_AI=true` returnează imediat un scor aleatoriu. În ecranul rundei,
 
 În **Dashboard → serviciul web → Environment**, adaugă `GEMINI_API_KEY` cu cheia din Google AI Studio. Poți seta și `MOCK_AI=false` explicit. Render setează `NODE_ENV=production`; în acest mod evaluările nu sunt mock-uite. După salvarea variabilelor, Render redeployează serviciul. Nu adăuga cheia în GitHub sau în codul din `public/`.
 
+**Adaugă și `FAMILY_CODE` înainte de deploy.** Fără el, serverul care folosește Gemini refuză evaluările.
+
+### Codul de familie și limitele
+
+- `FAMILY_CODE` are cel puțin 8 caractere. Jocul îl cere o singură dată pe fiecare dispozitiv și îl păstrează în `localStorage`. Literele mari sau mici nu contează.
+- Este obligatoriu când se folosește Gemini. În modul mock se cere numai dacă variabila este completată.
+- Protejează `POST /api/evaluate` și `POST /api/narration/name`. Clientul îl trimite în antetul `X-Family-Code`, codificat cu `encodeURIComponent`. `POST /api/family-code` verifică un cod fără să consume nimic.
+- După 10 coduri greșite de la aceeași adresă IP, serverul refuză alte încercări timp de 10 minute.
+- Se pot evalua cel mult 15 poze pe minut de la aceeași adresă IP și 300 pe zi în total. Limita zilnică se schimbă cu `EVALUATE_DAILY_LIMIT`.
+- Contoarele stau în memorie, deci pornesc de la zero la fiecare repornire a serverului. Pentru un plafon sigur al costurilor, setează și o limită de buget în contul Google.
+- Ca să schimbi codul, modifică variabila: dispozitivele îl vor cere din nou.
+
 ### Calibrarea evaluării pe dispozitiv
 
 Pagina `/proba-grimase.html` încearcă o evaluare a grimasei direct în browser, fără Gemini. Când jocul primește un scor real de la Gemini, browserul analizează în fundal aceeași poză și salvează local comparația (`public/js/geminiComparison.js`): scorul, mișcările feței cerute și văzute de Gemini și cele măsurate de MediaPipe. Nu salvează poze sau porecle. Comparațiile se văd și se copiază din aceeași pagină; scorurile mock nu se înregistrează.
