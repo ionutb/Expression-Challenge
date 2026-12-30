@@ -6,7 +6,7 @@ export class FileInputAdapter extends BaseInputAdapter {
   get mode() { return 'file'; }
   mount(container) {
     this.#root = container;
-    container.innerHTML = `<input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Alege o fotografie"><div class="drop-zone" tabindex="0" role="button" aria-label="Încarcă o fotografie"><span class="upload-icon" aria-hidden="true">↑</span><strong>Trage fotografia aici</strong><span>sau apasă pentru a selecta un fișier</span><small>JPG, PNG sau WebP · maximum 5 MB</small></div><div class="preview hidden"><img alt="Previzualizarea fotografiei"><button type="button" class="remove-image">Schimbă fotografia</button></div><p class="input-error" role="alert"></p>`;
+    container.innerHTML = `<input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Alege o fotografie"><div class="studio-frame"><div class="studio-screen"><div class="drop-zone" tabindex="0" role="button" aria-label="Încarcă o fotografie"><span class="upload-icon" aria-hidden="true">↑</span><strong>Trage fotografia aici</strong><span>sau apasă pentru a selecta un fișier</span><small>JPG, PNG sau WebP · maximum 5 MB</small></div><div class="preview hidden"><img alt="Previzualizarea fotografiei"></div></div></div><p class="input-error" role="alert"></p>`;
     this.#input = container.querySelector('input');
     const zone = container.querySelector('.drop-zone');
     this.#onChange = event => this.#accept(event.target.files?.[0]);
@@ -16,7 +16,6 @@ export class FileInputAdapter extends BaseInputAdapter {
     for (const type of ['dragenter', 'dragover']) zone.addEventListener(type, e => { e.preventDefault(); zone.classList.add('dragging'); });
     for (const type of ['dragleave', 'drop']) zone.addEventListener(type, e => { e.preventDefault(); zone.classList.remove('dragging'); });
     zone.addEventListener('drop', e => this.#accept(e.dataTransfer.files?.[0]));
-    container.querySelector('.remove-image').addEventListener('click', () => { this.reset(); this.#input.click(); });
     if (this.#file && this.#url) {
       container.querySelector('.preview img').src = this.#url;
       container.querySelector('.preview').classList.remove('hidden');

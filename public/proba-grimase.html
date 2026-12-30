@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#133b4a">
+  <meta name="robots" content="noindex">
+  <title>Probă: grimase evaluate pe dispozitiv</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/studio.css">
+  <link rel="stylesheet" href="/css/face-trial.css">
+</head>
+<body data-scene="round">
+  <main class="trial">
+    <header>
+      <h1>Proba de grimase</h1>
+      <p>Poza este evaluată aici, pe dispozitiv. Nu se trimite nicăieri.</p>
+    </header>
+    <div class="trial-challenges" role="group" aria-label="Alege provocarea"></div>
+    <div class="trial-stage">
+      <section class="trial-camera">
+        <video autoplay playsinline muted></video>
+        <canvas hidden></canvas>
+        <strong class="trial-count" hidden></strong>
+      </section>
+      <section class="trial-result" aria-live="polite"><p class="trial-status">Se încarcă…</p></section>
+    </div>
+    <div class="trial-actions">
+      <button class="button primary" id="shoot" type="button" disabled>Fă grimasa!</button>
+      <label class="button secondary">Alege o poză<input id="photo" type="file" accept="image/*" disabled></label>
+    </div>
+    <section class="trial-log" hidden>
+      <h2>Încercările tale</h2>
+      <ol></ol>
+      <button class="button secondary" id="copy" type="button">Copiază rezultatele</button>
+    </section>
+    <section class="trial-log trial-gemini" hidden>
+      <h2>Comparație cu Gemini</h2>
+      <p class="trial-gemini-summary"></p>
+      <div class="trial-table"><table>
+        <thead><tr><th>Provocare</th><th>Ce caută Gemini</th><th>Ce a văzut</th><th>Gemini</th><th>Local</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="trial-actions">
+        <button class="button secondary" id="copy-gemini" type="button">Copiază comparațiile</button>
+        <button class="button secondary" id="clear-gemini" type="button">Șterge-le</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/js/faceTrial.js"></script>
+</body>
+</html>
