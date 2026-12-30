@@ -1,4 +1,5 @@
 import { BaseInputAdapter } from './BaseInputAdapter.js';
+import { isPhoneApp } from '../phone.js';
 
 const GESTURE_PROMPT = 'Ridică palma lângă o mânuță!';
 // Same condition as the portrait layout in studio.css, where the camera fills the screen until the photo is taken.
@@ -23,6 +24,7 @@ export class WebcamInputAdapter extends BaseInputAdapter {
   #lastGestureCheck = 0;
   #captureCountdownTimer = null;
   #paused = false;
+  #suspended = false;
 
   get mode() { return 'webcam'; }
   get image() { return this.#file; }
@@ -30,6 +32,7 @@ export class WebcamInputAdapter extends BaseInputAdapter {
 
   mount(container) {
     this.#root = container;
+    this.#suspended = false;
     const captured = Boolean(this.#file && this.#previewUrl);
     container.innerHTML = `
       <div class="camera-adapter">
@@ -66,6 +69,24 @@ export class WebcamInputAdapter extends BaseInputAdapter {
     this.#updateShooting();
   }
 
+  // The app went to the background: let go of the camera, and drop a countdown nobody can see.
+  suspend() {
+    this.#suspended = true;
+    this.#stopGestureLoop();
+    this.#cancelCaptureCountdown();
+    this.#stopStream();
+    this.#updateShooting();
+  }
+
+  // Also runs after the player allowed the camera in the phone's settings.
+  resume() {
+    if (!this.#suspended) return;
+    this.#suspended = false;
+    if (!this.#root?.isConnected || this.#file) return;
+    void this.#startCamera();
+    if (this.#root.querySelector('.gesture-toggle')?.checked) void this.#setGestureEnabled(true);
+  }
+
   // Marks the time from the end of the story to the photo. Without a working camera the normal screen stays.
   #updateShooting() {
     const live = Boolean(this.#stream && this.#video?.videoWidth) && !this.#file && !this.#paused;
@@ -85,7 +106,7 @@ export class WebcamInputAdapter extends BaseInputAdapter {
         audio: false,
         video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
       });
-      if (this.#video !== video) {
+      if (this.#video !== video || this.#suspended) {
         if (stream !== this.#stream) stream.getTracks().forEach(track => track.stop());
         return;
       }
@@ -98,7 +119,9 @@ export class WebcamInputAdapter extends BaseInputAdapter {
     } catch (error) {
       if (this.#video !== video) return;
       const message = error?.name === 'NotAllowedError'
-        ? 'Permite accesul la cameră în browser pentru a continua.'
+        ? isPhoneApp()
+          ? 'Jocul are nevoie de cameră. Permite-o din Setări → Aplicații → Expression Challenge → Permisiuni, apoi revino aici.'
+          : 'Permite accesul la cameră în browser pentru a continua.'
         : error?.name === 'NotFoundError'
           ? 'Nu am găsit o cameră conectată. Poți folosi ?input=file pentru test.'
           : 'Nu am putut porni camera. Verifică permisiunile sau încearcă ?input=file.';

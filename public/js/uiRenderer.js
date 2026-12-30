@@ -339,6 +339,28 @@ export class UIRenderer {
       if (token === this.resultAudioToken) this.backgroundMusic.volume = 0.18;
     }
   }
+  // Back to the start from any screen, with the camera and all sounds off.
+  leaveGame() {
+    this.pauseForBackground();
+    this.narrationToken += 1;
+    this.revealingRound = null;
+    this.#clearPhotos();
+    this.adapter.reset();
+    this.actions.onRestart();
+  }
+  pauseForBackground() {
+    this.#stopResultAudio();
+    this.playerNameAudio.pause();
+    this.challengeAudio.pause();
+    this.resumeMusic = !this.backgroundMusic.paused;
+    this.backgroundMusic.pause();
+    this.adapter.suspend?.();
+  }
+  resumeFromBackground() {
+    this.backgroundMusic.volume = 0.18;
+    if (this.resumeMusic && !this.musicMuted) this.#startMusic();
+    this.adapter.resume?.();
+  }
   #show(scene, html) {
     document.body.dataset.scene = scene;
     this.root.innerHTML = html;

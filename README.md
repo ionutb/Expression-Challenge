@@ -31,6 +31,10 @@ Local, `MOCK_AI=true` returnează imediat un scor aleatoriu. În ecranul rundei,
 - Contoarele stau în memorie, deci pornesc de la zero la fiecare repornire a serverului. Pentru un plafon sigur al costurilor, setează și o limită de buget în contul Google.
 - Ca să schimbi codul, modifică variabila: dispozitivele îl vor cere din nou.
 
+### Aplicația Android
+
+Se află în `mobile/` și folosește același joc și același server. Comenzile sunt în [mobile/README.md](mobile/README.md), iar deciziile în [ARHITECTURA-ANDROID.md](ARHITECTURA-ANDROID.md).
+
 ### Calibrarea evaluării pe dispozitiv
 
 Pagina `/proba-grimase.html` încearcă o evaluare a grimasei direct în browser, fără Gemini. Când jocul primește un scor real de la Gemini, browserul analizează în fundal aceeași poză și salvează local comparația (`public/js/geminiComparison.js`): scorul, mișcările feței cerute și văzute de Gemini și cele măsurate de MediaPipe. Nu salvează poze sau porecle. Comparațiile se văd și se copiază din aceeași pagină; scorurile mock nu se înregistrează.

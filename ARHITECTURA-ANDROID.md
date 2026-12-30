@@ -1,6 +1,6 @@
 # Arhitectura aplicației Android
 
-Stare: **propunere, nimic implementat**. Scris la 30 decembrie 2026, actualizat la 31 decembrie 2026.
+Stare: **aplicația de dezvoltare este construită**; stadiul fiecărei etape este în secțiunea 8. Comenzile și pașii pentru varianta familiei sunt în [mobile/README.md](mobile/README.md). Scris la 30 decembrie 2026, actualizat la 31 decembrie 2026.
 
 ## Pe scurt
 
@@ -31,10 +31,10 @@ Capacitor nu înseamnă interfață scrisă în Kotlin: aplicația se instaleaz�
 | Node | 24+ | 24.21 ✔ |
 | Android Studio | 2026.1.4+ | 2026.2.3 ✔ |
 | Android SDK | compile/target 37, minim 26 (Android 8) | platforma 37 ✔, în `E:\AndroidSDK` |
-| Gradle / plugin Android | 9.8.2 / 9.4.1 | Gradle 9.6.0; 9.8.2 se descarcă la primul build |
+| Gradle / plugin Android | 9.8.2 / 9.4.1 | 9.8.2 / 9.4.1 ✔ |
 | Java | cel din Android Studio | 25 în Android Studio, dar comanda `java` din PATH este versiunea 8 |
 
-Pentru build din terminal setăm `JAVA_HOME` la `E:\Android Studio\jbr` și `ANDROID_HOME` la `E:\AndroidSDK`. Că Java 25 merge cu această combinație se confirmă la primul build.
+Scripturile din `mobile/scripts/` folosesc singure Java din Android Studio și SDK-ul din `E:\AndroidSDK`. Combinația merge cu Java 25.
 
 ## 2. Cine evaluează grimasa: același backend ca pe web
 
@@ -55,7 +55,7 @@ aplicația Android ┘
 
 1. **Cod de familie** (făcut pe server și în jocul web): se introduce o singură dată în aplicație și se trimite la fiecare cerere. Nu se scrie în APK. Jocul web îl cere și el, altfel adresa publică rămâne deschisă.
 2. **Limită de cereri** pe `/api/evaluate` (făcută): 15 pe minut de la aceeași adresă și 300 pe zi în total.
-3. **Acces pentru originea aplicației** (de făcut) (`https://localhost`), inclusiv pentru antetul cu codul de familie.
+3. **Acces pentru originea aplicației** (făcut): `https://localhost`, inclusiv pentru antetul cu codul de familie, în `server/services/appOrigin.js`.
 
 ### Riscuri care rămân
 
@@ -78,7 +78,7 @@ Expression Challenge/
 ├── server/                  API-ul și site-ul web
 └── mobile/                  tot ce ține de Android
     ├── package.json         dependențele Capacitor, separate de cele web
-    ├── capacitor.config.js
+    ├── capacitor.config.json
     ├── scripts/             pregătirea fișierelor și comenzile
     ├── www/                 generat, ignorat de git
     └── android/             proiectul Android, păstrat în git
@@ -143,18 +143,24 @@ Aplicația de dezvoltare are alt identificator (`.dev`) și altă iconiță, ca 
 ```properties
 org.gradle.configuration-cache=true
 org.gradle.caching=true
-org.gradle.parallel=true
-org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
+org.gradle.workers.max=2
+org.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8
 ```
 
-- 3 GB este un punct de pornire pentru acest PC (16 GB RAM, 4 procesoare logice). Se ajustează după măsurători.
+- 1,5 GB ajung pentru acest proiect mic. PC-ul are 16 GB RAM, dar adesea sub 2 GB liberi, iar mai mult ar încetini totul.
 - În dezvoltare construim doar varianta debug, fără minificare. R8 rulează numai la versiunea finală.
 - Un singur modul Android și cât mai puține pluginuri. Fără cod C++.
 - Nu folosim `clean` în mod obișnuit: aruncă tot ce s-a construit deja.
 - Folosim un telefon real în locul emulatorului, care ar consuma mult din memoria PC-ului.
 - Discul C: are aproximativ 18 GB liberi, iar cache-ul Gradle stă acolo. Dacă se umple, îl mutăm pe E: cu `GRADLE_USER_HOME`.
 
-Nu am măsurat încă niciun build. La primul notăm trei timpi: de la zero, fără modificări și după o modificare nativă mică. Optimizăm mai departe numai dacă cifrele o cer.
+Măsurat la 31 decembrie 2026, cu tot cu instalarea pe telefon:
+
+| Build | Durată |
+|---|---|
+| Primul, cu descărcarea Gradle și a bibliotecilor | 4 min 5 s |
+| Fără modificări | 17 s |
+| După o modificare nativă mică | 16 s |
 
 ### Mărimea aplicației
 
@@ -163,7 +169,7 @@ Nu am măsurat încă niciun build. La primul notăm trei timpi: de la zero, fă
 - Convertim fișierele WAV într-un format comprimat.
 - Includem doar varianta MediaPipe folosită; pachetul npm conține trei, a câte 10–11 MB.
 
-## 6. Comenzi propuse
+## 6. Comenzi
 
 Rulate din `mobile/`:
 
@@ -189,10 +195,10 @@ La început, build-urile rulează local. Dacă proiectul crește, adăugăm GitH
 
 ## 8. Etape
 
-1. **Pregătire:** salvăm în git modificările actuale.
-2. **Backend pregătit:** codul de familie și limita de cereri sunt făcute; rămâne accesul pentru originea aplicației.
-3. **Aplicația minimă:** Capacitor, camera și un joc întreg pe telefonul real. Măsurăm build-ul și fluiditatea.
-4. **Comportament de telefon:** butonul Înapoi, fundal, permisiuni, iconiță, fonturi incluse.
+1. **Pregătire:** făcută.
+2. **Backend pregătit:** făcut.
+3. **Aplicația minimă:** făcută. Pe un Galaxy S24, un joc scurt cu scor simulat merge până la clasament; cu detecția mâinii pornită, pagina rulează la aproximativ 52 de cadre pe secundă și camera la 33.
+4. **Comportament de telefon:** făcut și verificat pe același telefon: butonul Înapoi, camera oprită în fundal, fonturi incluse. Ecranul pentru camera refuzată nu a fost încă încercat.
 5. **Pachetul final:** sunete comprimate, semnare, test pe cel puțin două telefoane.
 6. **Instalare în familie:** APK-ul se copiază pe telefoane și se instalează manual; versiunile noi se instalează peste cea veche.
 
@@ -202,9 +208,9 @@ Etapa 3 răspunde la cea mai mare necunoscută: cât de fluid merg camera și de
 
 | Decizie | Recomandare | Până când |
 |---|---|---|
-| Identificatorul aplicației | unul neutru, independent de numele jocului; schimbat mai târziu, Android o vede ca pe altă aplicație | etapa 3 |
+| Adresa serverului și cheia de semnare | vezi mobile/README.md | prima versiune pentru familie |
 
-Decis: APK doar pentru familie, fără Google Play; scorul vine de la același backend ca pe web.
+Decis: identificatorul `app.family.partygame`, neutru, ca numele jocului să se poată schimba; APK doar pentru familie, fără Google Play; scorul vine de la același backend ca pe web.
 
 ## Surse
 

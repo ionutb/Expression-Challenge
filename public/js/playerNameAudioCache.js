@@ -1,3 +1,4 @@
+import { SERVER_URL } from './appConfig.js';
 import { familyHeaders } from './familyCode.js';
 
 const CACHE_VERSION = 'gemini-3.8-flash-tts|en-us-mako|name-v1';
@@ -59,7 +60,7 @@ export function getPlayerNameAudio(name) {
       return cached;
     }
 
-    const response = await fetch('/api/narration/name', {
+    const response = await fetch(`${SERVER_URL}/api/narration/name`, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json', ...familyHeaders() },

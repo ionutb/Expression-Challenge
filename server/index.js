@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import evaluateRoute from './routes/evaluateRoute.js';
 import narrationRoute from './routes/narrationRoute.js';
+import { allowApp } from './services/appOrigin.js';
 import { warnAboutFamilyCode } from './services/familyAccess.js';
 
 const app = express();
@@ -16,6 +17,7 @@ app.disable('x-powered-by');
 if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 app.use('/vendor/mediapipe', express.static(path.resolve(here, '../node_modules/@mediapipe/tasks-vision')));
 app.use(express.static(path.resolve(here, '../public')));
+app.use('/api', allowApp);
 app.use('/api', narrationRoute);
 app.use('/api', evaluateRoute);
 app.use((error, _req, res, _next) => {

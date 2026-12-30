@@ -1,0 +1,10 @@
+{
+  "appId": "app.family.partygame",
+  "appName": "Expression Challenge",
+  "webDir": "www",
+  "backgroundColor": "#133b4a",
+  "plugins": {
+    "SystemBars": { "style": "DARK" },
+    "App": { "disableBackButtonHandler": false }
+  }
+}

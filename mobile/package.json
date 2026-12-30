@@ -1,0 +1,25 @@
+{
+  "name": "expression-challenge-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "install:dev": "node scripts/build.js debug",
+    "release": "node scripts/build.js release",
+    "icons": "node scripts/icons.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@fontsource-variable/baloo-2": "6.0.2",
+    "@fontsource-variable/nunito": "6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

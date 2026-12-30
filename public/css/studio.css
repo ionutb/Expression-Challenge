@@ -58,6 +58,9 @@ img { display: block; }
 .button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--action-dark); }
 
 .panel { border: 5px solid var(--cream-dark); border-radius: 28px; background: var(--cream); box-shadow: 0 14px 34px #0005; }
+.leave-dialog { width: min(100% - 40px, 360px); padding: 22px 20px 26px; color: inherit; text-align: center; }
+.leave-dialog::backdrop { background: #0b2430b3; }
+.leave-dialog form { display: grid; gap: 14px; }
 .avatar { width: 40px; height: 40px; object-fit: contain; flex: none; }
 
 .wordmark { display: inline-block; font: 800 1.5rem/.9 var(--display); color: var(--cream); transform: rotate(-3deg); }

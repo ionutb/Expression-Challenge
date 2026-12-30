@@ -1,4 +1,5 @@
 import { Router, json } from 'express';
+import { isAppOrigin } from '../services/appOrigin.js';
 import { isMockAIEnabled } from '../services/aiService.js';
 import { requireFamilyCode } from '../services/familyAccess.js';
 import { clientKey, createRateLimiter } from '../services/rateLimiter.js';
@@ -9,7 +10,7 @@ const perMinute = createRateLimiter({ limit: 8, windowMs: 60_000 });
 
 router.post('/narration/name', requireFamilyCode, json({ limit: '2kb' }), async (req, res) => {
   const origin = req.get('origin');
-  if (origin) {
+  if (origin && !isAppOrigin(origin)) {
     try {
       if (new URL(origin).host !== req.get('host')) {
         return res.status(403).json({ success: false, error: { message: 'Cerere nepermisă.' } });
