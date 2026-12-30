@@ -1,0 +1,266 @@
+[
+  {
+    "id": 1,
+    "mood": "durere bruscă",
+    "want": { "mouthOpen": 4, "eyesTight": 4, "browsLowered": 3 },
+    "alternatives": [ { "teethShown": 3, "eyesTight": 4, "innerBrowsRaised": 3 } ],
+    "avoid": {
+      "smile": { "points": 40, "tip": "Nimeni nu zâmbește pe un LEGO!" },
+      "lipsPuckered": { "points": 20, "tip": "Nu trimite pupici durerii!" }
+    },
+    "tip": "Strânge ochii tare și urlă în tăcere!"
+  },
+  {
+    "id": 2,
+    "mood": "panică spațială",
+    "want": { "eyesWide": 4, "mouthOpen": 4, "browsRaised": 3 },
+    "alternatives": [ { "eyesWide": 4, "lipsPressed": 3, "innerBrowsRaised": 3 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Oxigenul fuge, nu e de râs!" },
+      "eyesTight": { "points": 30, "tip": "Nu închide ochii când plutești!" }
+    },
+    "tip": "Holbează-te la cameră ca și cum ai pierdut oxigenul!"
+  },
+  {
+    "id": 3,
+    "mood": "dezgust acru",
+    "want": { "eyesTight": 4, "teethShown": 3, "lipsPuckered": 3 },
+    "alternatives": [ { "browsLowered": 3, "mouthOpen": 3, "lowerLipUp": 2 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Lămâia nu e o bomboană dulce!" },
+      "eyesWide": { "points": 20, "tip": "Strânge fața, nu o deschide!" }
+    },
+    "tip": "Adună tot nasul și buzele spre mijloc!"
+  },
+  {
+    "id": 4,
+    "mood": "rușine magică",
+    "want": { "lipsPressed": 3, "innerBrowsRaised": 4, "mouthCornersDown": 2 },
+    "alternatives": [ { "lowerLipUp": 3, "browsRaised": 2, "lipsPuckered": 2 } ],
+    "avoid": {
+      "smile": { "points": 25, "tip": "Nu te mândri cu barba roz!" },
+      "browsLowered": { "points": 20, "tip": "Nu ești furios, ești doar jenat!" }
+    },
+    "tip": "Ridică mijlocul sprâncenelor și strânge buzele jenat!"
+  },
+  {
+    "id": 5,
+    "mood": "vinovăție ascunsă",
+    "want": { "eyesTight": 4, "lipsPressed": 4, "browsLowered": 2 },
+    "alternatives": [ { "eyesTight": 3, "lipsPuckered": 3, "innerBrowsRaised": 2 } ],
+    "avoid": {
+      "mouthOpen": { "points": 40, "tip": "Ai stricat liniștea ninja!" },
+      "smile": { "points": 25, "tip": "Nu râde când te-ai dat de gol!" }
+    },
+    "tip": "Încremenește cu ochii strânși ca să nu te vadă!"
+  },
+  {
+    "id": 6,
+    "mood": "uimire arsă",
+    "want": { "innerBrowsRaised": 4, "mouthOpen": 3, "eyesWide": 3 },
+    "alternatives": [ { "browsRaised": 4, "lipsPuckered": 2, "mouthCornersDown": 2 } ],
+    "avoid": {
+      "browsLowered": { "points": 30, "tip": "Sprâncenele au plecat, nu te mai încrunta!" },
+      "smile": { "points": 25, "tip": "Nu e o glumă, miroase a fum!" }
+    },
+    "tip": "Arată cât de sus ar fi fost sprâncenele!"
+  },
+  {
+    "id": 7,
+    "mood": "suspiciune confuză",
+    "want": { "browsLowered": 3, "lipsPuckered": 3, "mouthCornersDown": 2 },
+    "alternatives": [ { "innerBrowsRaised": 3, "teethShown": 2, "lipsPressed": 2 } ],
+    "avoid": {
+      "smile": { "points": 30, "tip": "Nu zâmbi suspectului din oglindă!" },
+      "eyesTight": { "points": 25, "tip": "Trebuie să-l supraveghezi cu ochii!" }
+    },
+    "tip": "Mijește bănuitor și țuguie buzele spre oglindă!"
+  },
+  {
+    "id": 8,
+    "mood": "groază culinară",
+    "want": { "mouthOpen": 4, "innerBrowsRaised": 3, "mouthCornersDown": 3 },
+    "alternatives": [ { "lipsPressed": 4, "eyesWide": 3, "browsRaised": 2 } ],
+    "avoid": {
+      "smile": { "points": 40, "tip": "Supa dulce nu e un succes!" },
+      "lipsPuckered": { "points": 20, "tip": "Nu sufla în supa greșită!" }
+    },
+    "tip": "Lasă gura cască de parcă ai gustat dezastrul!"
+  },
+  {
+    "id": 9,
+    "mood": "mândrie rănită",
+    "want": { "lowerLipUp": 4, "mouthCornersDown": 3, "browsLowered": 3 },
+    "alternatives": [ { "lipsPressed": 3, "innerBrowsRaised": 3, "mouthCornersDown": 2 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Un rege nu rânjește la greșeli!" },
+      "mouthOpen": { "points": 20, "tip": "Păstrează-ți demnitatea regală!" }
+    },
+    "tip": "Împinge buza de jos și încruntă-te regal!"
+  },
+  {
+    "id": 10,
+    "mood": "spaimă dublă",
+    "want": { "eyesWide": 4, "browsRaised": 4, "teethShown": 3 },
+    "alternatives": [ { "eyesWide": 4, "mouthOpen": 4, "innerBrowsRaised": 3 } ],
+    "avoid": {
+      "eyesTight": { "points": 35, "tip": "Fantomele nu se ascund sub pleoape!" },
+      "smile": { "points": 30, "tip": "Nu e selfie, e sperietură!" }
+    },
+    "tip": "Deschide ochii uriaș și arată dinții de frică!"
+  },
+  {
+    "id": 11,
+    "mood": "jenă digitală",
+    "want": { "lipsPressed": 4, "eyesTight": 3, "innerBrowsRaised": 2 },
+    "alternatives": [ { "lipsPuckered": 3, "mouthCornersDown": 3, "browsLowered": 2 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Șeful nu vrea inimioare!" },
+      "mouthOpen": { "points": 25, "tip": "Nu striga „trimite înapoi”!" }
+    },
+    "tip": "Strânge buzele tare de parcă vrei să ștergi mesajul!"
+  },
+  {
+    "id": 12,
+    "mood": "iritare lipicioasă",
+    "want": { "browsLowered": 4, "teethShown": 3, "mouthCornersDown": 3 },
+    "alternatives": [ { "lowerLipUp": 3, "lipsPressed": 3, "browsLowered": 3 } ],
+    "avoid": {
+      "smile": { "points": 30, "tip": "Nisipul în coadă nu e vacanță!" },
+      "browsRaised": { "points": 20, "tip": "Nu e o surpriză plăcută!" }
+    },
+    "tip": "Strâmbă gura și încruntă-te ca la o scărpinătură!"
+  },
+  {
+    "id": 13,
+    "mood": "panică eroică",
+    "want": { "eyesWide": 4, "teethShown": 3, "browsRaised": 3 },
+    "alternatives": [ { "mouthOpen": 4, "innerBrowsRaised": 4, "eyesWide": 3 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Eroii nu zâmbesc când rămân fără pelerină!" },
+      "eyesTight": { "points": 25, "tip": "Nu închide ochii în lift!" }
+    },
+    "tip": "Trage de o expresie încordată cu ochii mari!"
+  },
+  {
+    "id": 14,
+    "mood": "mirare primitivă",
+    "want": { "mouthOpen": 4, "eyesWide": 4, "browsRaised": 4 },
+    "alternatives": [ { "mouthOpen": 3, "innerBrowsRaised": 4, "lipsPuckered": 2 } ],
+    "avoid": {
+      "eyesTight": { "points": 35, "tip": "Nu poți vedea magia cu ochii închiși!" },
+      "mouthCornersDown": { "points": 20, "tip": "Nu e urât, e doar vrăjitorie!" }
+    },
+    "tip": "Fă cea mai mare față de „ce-i cutia asta?”!"
+  },
+  {
+    "id": 15,
+    "mood": "confuzie totală",
+    "want": { "innerBrowsRaised": 4, "lipsPuckered": 3, "mouthCornersDown": 2 },
+    "alternatives": [ { "browsRaised": 3, "teethShown": 2, "lipsPressed": 2 } ],
+    "avoid": {
+      "smile": { "points": 30, "tip": "Nu ai găsit comoara, ai întors harta!" },
+      "eyesTight": { "points": 20, "tip": "Caută nordul cu ochii deschiși!" }
+    },
+    "tip": "Ridică mijlocul sprâncenelor și țuguie buzele nedumerit!"
+  },
+  {
+    "id": 16,
+    "mood": "dezamăgire topită",
+    "want": { "mouthCornersDown": 4, "lowerLipUp": 4, "innerBrowsRaised": 3 },
+    "alternatives": [ { "mouthCornersDown": 4, "lipsPressed": 3, "eyesTight": 2 } ],
+    "avoid": {
+      "smile": { "points": 40, "tip": "Soarele nu e prietenul omului de zăpadă!" },
+      "teethShown": { "points": 25, "tip": "Nu rânji când te topești!" }
+    },
+    "tip": "Lasă totul să cadă în jos ca o baltă!"
+  },
+  {
+    "id": 17,
+    "mood": "șoc extraterestru",
+    "want": { "eyesWide": 4, "lipsPuckered": 3, "browsRaised": 3 },
+    "alternatives": [ { "teethShown": 4, "eyesTight": 3, "browsLowered": 3 } ],
+    "avoid": {
+      "smile": { "points": 30, "tip": "Murătura nu e desert galactic!" },
+      "mouthCornersDown": { "points": 15, "tip": "Arată mai mult șoc decât tristețe!" }
+    },
+    "tip": "Holbează-te și țuguie buzele de parcă e radioactiv!"
+  },
+  {
+    "id": 18,
+    "mood": "goliciune comică",
+    "want": { "mouthOpen": 3, "innerBrowsRaised": 4, "mouthCornersDown": 3 },
+    "alternatives": [ { "lipsPressed": 4, "browsRaised": 3, "eyesWide": 2 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Un clovn fără nas nu e amuzant!" },
+      "browsLowered": { "points": 20, "tip": "Mai mult uimire, mai puțin furie!" }
+    },
+    "tip": "Arată o față goală și mirată spre cameră!"
+  },
+  {
+    "id": 19,
+    "mood": "dezamăgire cruntă",
+    "want": { "mouthCornersDown": 4, "lipsPressed": 3, "browsLowered": 3 },
+    "alternatives": [ { "lowerLipUp": 3, "mouthOpen": 3, "innerBrowsRaised": 3 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Șosetele nu sunt aur de pirat!" },
+      "eyesWide": { "points": 20, "tip": "Nu mai e nimic de descoperit acolo!" }
+    },
+    "tip": "Coborâ colțurile gurii și încruntă-te la cufăr!"
+  },
+  {
+    "id": 20,
+    "mood": "încurcătură magică",
+    "want": { "lipsPuckered": 3, "innerBrowsRaised": 4, "eyesWide": 2 },
+    "alternatives": [ { "lipsPressed": 3, "browsLowered": 3, "mouthCornersDown": 2 } ],
+    "avoid": {
+      "smile": { "points": 30, "tip": "Nu era un truc, era prânzul!" },
+      "eyesTight": { "points": 20, "tip": "Privește sandvișul cu ochii largi!" }
+    },
+    "tip": "Fă o față „ups, nu asta voiam”!"
+  },
+  {
+    "id": 21,
+    "mood": "spaimă articulară",
+    "want": { "eyesTight": 4, "mouthOpen": 4, "innerBrowsRaised": 3 },
+    "alternatives": [ { "teethShown": 4, "eyesTight": 3, "browsLowered": 3 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Pocnetul acela nu e relaxare!" },
+      "lipsPuckered": { "points": 20, "tip": "Nu sufla, ține-ți respirația!" }
+    },
+    "tip": "Strânge ochii și deschide gura la cel mai mic poc!"
+  },
+  {
+    "id": 22,
+    "mood": "sfidare subacvatică",
+    "want": { "browsLowered": 4, "lipsPuckered": 4, "lowerLipUp": 2 },
+    "alternatives": [ { "browsLowered": 4, "teethShown": 3, "mouthCornersDown": 2 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Nu-i zâmbi peștelui morocănos!" },
+      "mouthOpen": { "points": 25, "tip": "Intră apă în submarin dacă caști!" }
+    },
+    "tip": "Încruntă-te la fel de urât ca peștele!"
+  },
+  {
+    "id": 23,
+    "mood": "greșeală hazlie",
+    "want": { "teethShown": 3, "eyesTight": 3, "browsLowered": 2 },
+    "alternatives": [ { "lipsPressed": 4, "innerBrowsRaised": 3, "mouthCornersDown": 2 } ],
+    "avoid": {
+      "smile": { "points": 30, "tip": "Nu are gust de prăjitură de cofetărie!" },
+      "lipsPuckered": { "points": 20, "tip": "Nu mai cere încă o bucată!" }
+    },
+    "tip": "Strâmbă dinții ca după o mușcătură ciudată!"
+  },
+  {
+    "id": 24,
+    "mood": "jenă turistică",
+    "want": { "lipsPressed": 4, "browsRaised": 3, "mouthCornersDown": 2 },
+    "alternatives": [ { "lowerLipUp": 3, "eyesTight": 3, "innerBrowsRaised": 3 } ],
+    "avoid": {
+      "smile": { "points": 35, "tip": "Statuia nu îți răspunde cu drag!" },
+      "mouthOpen": { "points": 25, "tip": "Nu striga „hei, așteaptă-mă”!" }
+    },
+    "tip": "Strânge buzele și preface-te că admiri piatra!"
+  }
+]

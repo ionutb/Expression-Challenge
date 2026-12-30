@@ -222,6 +222,31 @@ img { display: block; }
 .result-stars i.earned { filter: none; }
 .result-card h1, .error-card h1 { font-size: clamp(1.8rem, 2.9vw, 2.8rem); }
 .feedback { font-size: 1.08rem; font-weight: 600; }
+.verdict, .verdict > div:last-child { display: grid; justify-items: center; gap: 12px; }
+
+/* The judges: everything about one appears together, then the total. Times come from uiRenderer.js. */
+.jury { display: grid; gap: 8px; width: 100%; }
+.judge { display: grid; grid-template-columns: 50px minmax(0, 1fr) 52px; align-items: center; gap: 10px; padding: 5px 8px 5px 5px; border-radius: 16px; background: #fff; text-align: left; }
+.judge-face { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--judge-color); font-size: 1.9rem; line-height: 1; }
+.judge-granny { --judge-color: #f7c6cf; }
+.judge-count { --judge-color: #cfc4e8; }
+.judge-robot { --judge-color: #b5e0dc; }
+.judge p { line-height: 1.2; }
+.judge p strong { display: block; color: var(--ink-soft); font-size: .82rem; }
+.judge p span { font: 700 1.05rem/1.2 var(--display); }
+.paddle { display: grid; place-items: center; width: 48px; height: 48px; border: 4px solid var(--marigold); border-radius: 50%; background: var(--cream); font: 800 1.6rem/1 var(--display); transform-origin: 50% 160%; }
+.judge p span { animation: jury-in .3s ease-out backwards; animation-delay: calc(var(--judge-ms) + .35s); }
+.judge .paddle { animation: paddle-up .45s cubic-bezier(.3, 1.6, .6, 1) backwards; animation-delay: calc(var(--judge-ms) + .35s); }
+.has-jury .verdict, .has-jury .feedback { animation: jury-in .35s ease-out backwards; animation-delay: var(--jury-ms); }
+.confetti:has(~ .has-jury) i { animation-delay: calc(var(--delay) + 2.7s); }
+.has-jury .verdict { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.has-jury .verdict > div:last-child { gap: 4px; justify-items: start; text-align: left; }
+.has-jury .score-ring { flex: none; width: 112px; height: 112px; border-width: 9px; }
+.has-jury .score-ring strong { font-size: 2.6rem; }
+.has-jury .result-stars i { width: 28px; height: 27px; }
+.has-jury .result-card h1 { font-size: clamp(1.5rem, 2.1vw, 2.1rem); }
+@keyframes jury-in { from { transform: translateY(8px); opacity: 0; } }
+@keyframes paddle-up { from { transform: rotate(-70deg) scale(.4); opacity: 0; } }
 .mock-result-badge { color: var(--ink-soft); font-size: .78rem; font-weight: 700; }
 .error-layout { display: grid; grid-template-columns: minmax(200px, 400px) minmax(0, 520px); align-items: center; justify-content: center; gap: 40px; padding: 20px; }
 .error-card { display: grid; justify-items: start; gap: 18px; padding: 34px; font-size: 1.15rem; font-weight: 600; }
@@ -348,6 +373,16 @@ img { display: block; }
   .result-card { width: min(100%, 520px); gap: 9px; padding: 14px 18px; }
   .result-card .button { width: 100%; }
   .score-ring { width: 118px; height: 118px; border-width: 9px; }
+  .has-jury .result-photo .studio-frame { width: min(46vw, 24vh); }
+  .has-jury .score-ring { width: 88px; height: 88px; border-width: 7px; }
+  .has-jury .score-ring strong { font-size: 2.1rem; }
+  .has-jury .score-ring span { font-size: .8rem; line-height: 1; }
+  .jury { gap: 6px; }
+  .judge { grid-template-columns: 42px minmax(0, 1fr) 46px; gap: 8px; padding: 3px 5px 3px 4px; }
+  .judge-face { width: 42px; height: 42px; font-size: 1.6rem; }
+  .judge p strong { font-size: .76rem; }
+  .judge p span { font-size: .98rem; }
+  .paddle { width: 44px; height: 44px; font-size: 1.45rem; }
   .score-ring strong { font-size: 2.8rem; }
   .error-layout { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 0; }
   .error-layout .host { width: 230px; height: 250px; }
@@ -373,6 +408,8 @@ img { display: block; }
   .round-layout .host img { mask-image: linear-gradient(#000 calc(var(--host-height) - 30px), transparent var(--host-height)); }
   .result-layout { gap: 6px; padding: 8px 12px; }
   .result-photo .studio-frame { width: 20vh; }
+  .has-jury .result-photo .studio-frame { width: 15vh; }
+  .has-jury .score-ring { width: 78px; height: 78px; }
   .result-photo figcaption { font-size: .92rem; padding: 3px 12px; }
   .result-card { gap: 5px; padding: 8px 16px; }
   .score-ring { width: 92px; height: 92px; border-width: 7px; }

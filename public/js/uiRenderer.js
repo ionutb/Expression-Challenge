@@ -4,6 +4,7 @@ import { PLAYER_NICKNAMES } from './playerNicknames.js';
 import { getPlayerNameAudio } from './playerNameAudioCache.js';
 import { CHALLENGE_ARTWORK } from './challenges.js';
 import { isFamilyCodeError } from './familyCode.js';
+import { introduceJury } from './jury.js';
 
 const BACKGROUND_TRACKS = [
   'alexguz-funky-groove-279018.mp3',
@@ -42,6 +43,9 @@ const MOCK_SCORE_KEYS = Object.freeze({
 
 // Long enough to look at the story picture when narration is blocked or missing.
 const MIN_REVEAL_MS = 4500;
+
+// The judges raise their paddles one after the other, then the total appears. The same times are in studio.css.
+const JUDGE_STEP_MS = 900;
 
 const icon = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 const ICONS = Object.freeze({
@@ -322,8 +326,12 @@ export class UIRenderer {
     this.perfectLineAudio.pause();
     this.resultCheerAudio.pause();
   }
-  async #playResultCheer(score) {
+  // After the judges, if any: the host reacts and the crowd cheers.
+  async #announceScore(score, pose, delay) {
     const token = ++this.resultAudioToken;
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    if (token !== this.resultAudioToken) return;
+    this.#setHostPose(pose);
     const tier = cheerTier(Number(score) || 0);
     const options = CHEER_TRACKS[tier];
     const cheer = options[Math.floor(Math.random() * options.length)];
@@ -556,25 +564,35 @@ export class UIRenderer {
     const pose = r.score >= 100 ? 'amazed' : r.score >= 60 ? 'cheering' : 'encouraging';
     const title = r.score === 100 ? 'Notă perfectă!' : r.matched ? 'Super grimasă!' : 'Ce încercare grozavă!';
     const nextLabel = lastRound ? 'Clasamentul final' : state.players.length > 1 ? 'Următorul jucător' : 'Runda următoare';
+    const jury = introduceJury(r.jury);
+    const juryMs = jury.length * JUDGE_STEP_MS;
+    const stars = `<div class="result-stars" role="img" aria-label="${Math.floor(r.score / 20)} din 5 stele">${Array.from({ length: 5 }, (_, i) => `<i class="${r.score >= (i + 1) * 20 ? 'earned' : ''}"></i>`).join('')}</div>`;
     this.#show('result', `
       ${r.score >= 80 ? confetti() : ''}
-      <main class="result-layout">
+      <main class="result-layout ${jury.length ? 'has-jury' : ''}" style="--jury-ms:${juryMs}ms">
         <figure class="result-photo">
           <div class="studio-frame"><div class="studio-screen">${previewUrl ? `<img src="${escapeHtml(previewUrl)}" alt="Grimasa jucătorului ${escapeHtml(state.players[activeIndex].name)}">` : ''}</div></div>
           <figcaption>${escapeHtml(r.targetExpression)}</figcaption>
         </figure>
         <section class="panel result-card">
           <p class="result-player">${avatar(activeIndex)} ${escapeHtml(state.players[activeIndex].name)} · Runda ${Math.ceil(state.round / state.players.length)}</p>
-          <div class="score-ring ${r.matched ? 'matched' : ''}"><strong>${r.score}</strong><span>din 100</span></div>
-          <div class="result-stars" role="img" aria-label="${Math.floor(r.score / 20)} din 5 stele">${Array.from({ length: 5 }, (_, i) => `<i class="${r.score >= (i + 1) * 20 ? 'earned' : ''}"></i>`).join('')}</div>
-          <h1>${title}</h1>
+          ${jury.length ? `<ul class="jury" aria-label="Notele juriului">${jury.map((judge, i) => `
+            <li class="judge judge-${judge.id}" style="--judge-ms:${i * JUDGE_STEP_MS}ms">
+              <span class="judge-face" aria-hidden="true">${judge.standIn}</span>
+              <p><strong>${judge.name}</strong><span>${judge.line}</span></p>
+              <b class="paddle">${judge.grade}<span class="sr-only"> din 10</span></b>
+            </li>`).join('')}</ul>` : ''}
+          <div class="verdict">
+            <div class="score-ring ${r.matched ? 'matched' : ''}"><strong>${r.score}</strong><span>din 100</span></div>
+            <div>${stars}<h1>${title}</h1></div>
+          </div>
           <p class="feedback">${escapeHtml(r.feedback || 'Fiecare încercare e un câștig!')}</p>
           <button class="button primary" type="button" data-action="next">${nextLabel} ${ICONS.next}</button>
           ${r.mocked ? '<p class="mock-result-badge">Răspuns simulat · Gemini dezactivat</p>' : ''}
         </section>
-        ${host(pose)}
+        ${host(jury.length ? 'drumroll' : pose)}
       </main>`);
-    this.#playResultCheer(r.score);
+    this.#announceScore(r.score, pose, juryMs);
   }
   renderError(state) {
     // The photo is kept, so after a good code the player goes straight back to it.

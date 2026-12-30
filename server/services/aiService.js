@@ -1,5 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
+import { FACE_MOVES } from '../../public/js/faceMoves.js';
 import { analysisProperties, analysisPrompt, withCleanAnalysis } from './faceAnalysis.js';
+import { sampleFace, withJury } from './jury.js';
 
 const schema = {
   type: 'OBJECT',
@@ -30,11 +32,28 @@ export function isMockAIEnabled() {
     && (process.env.MOCK_AI || 'true').toLowerCase() === 'true';
 }
 
-function mockEvaluation(targetExpression, mockScoreTier) {
-  const [minimum, maximum] = MOCK_SCORE_RANGES[mockScoreTier] || [0, 100];
-  const score = Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
+function mockFace(targetExpression) {
+  const face = sampleFace(targetExpression) || {};
+  const quality = Math.random() * 120;
+  const around = value => Math.round(Math.min(100, Math.max(0, value + (Math.random() - 0.5) * 24)));
   return {
     faceDetected: true,
+    score: around(quality),
+    seenMoves: Object.fromEntries(Object.keys(FACE_MOVES).map(move => [move, face[move] ? around(quality) : Math.round(Math.random() * 15)]))
+  };
+}
+
+function mockEvaluation(targetExpression, mockScoreTier) {
+  const [minimum, maximum] = MOCK_SCORE_RANGES[mockScoreTier] || [0, 100];
+  // The judges grade simulated faces the same way as real ones, so try until the total fits the range.
+  let result;
+  for (let attempt = 0; attempt < 500; attempt += 1) {
+    result = withJury(mockFace(targetExpression), targetExpression);
+    if (result.score >= minimum && result.score <= maximum) break;
+  }
+  const score = Math.min(maximum, Math.max(minimum, result.score));
+  return {
+    ...result,
     targetExpression,
     detectedExpression: targetExpression,
     score,
@@ -91,5 +110,5 @@ export async function evaluateExpression({ image, targetExpression, language = '
   if (typeof result.faceDetected !== 'boolean' || typeof result.detectedExpression !== 'string' || !Number.isInteger(result.score) || result.score < 0 || result.score > 100 || typeof result.feedback !== 'string') {
     throw new Error('AI response did not match the expected schema');
   }
-  return withCleanAnalysis(result);
+  return withJury(withCleanAnalysis(result), targetExpression);
 }

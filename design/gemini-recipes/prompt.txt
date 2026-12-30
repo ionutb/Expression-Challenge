@@ -1,0 +1,71 @@
+Ești expert în expresii faciale. Lucrez la un joc de familie în care jucătorul imită fața pe care ar face-o un personaj într-o situație amuzantă. Un program măsoară ce mișcări ale feței se văd în poză și calculează un scor. Am nevoie de „rețeta” feței potrivite pentru fiecare situație.
+
+Folosește NUMAI aceste 12 mișcări, cu exact aceste nume:
+
+mouthOpen = gura deschisă
+lipsPressed = buze strânse sau mușcate
+teethShown = dinți dezveliți, gură strâmbată
+lipsPuckered = buze țuguiate
+lowerLipUp = buza de jos împinsă în sus
+mouthCornersDown = colțurile gurii în jos
+smile = zâmbet
+browsRaised = sprâncene ridicate
+innerBrowsRaised = sprâncene ridicate doar la mijloc
+browsLowered = sprâncene încruntate
+eyesWide = ochi larg deschiși
+eyesTight = ochi strânși sau închiși
+
+Pentru fiecare situație dă:
+- id: numărul situației
+- mood: emoția principală, în română, 1–3 cuvinte
+- want: 2–4 mișcări care se văd clar pe fața potrivită, fiecare cu o importanță de la 1 (ajută) la 4 (esențială)
+- alternatives: dacă aceeași reacție se poate arăta firesc și altfel, încă o rețetă de același fel ca „want”; altfel listă goală
+- avoid: 0–3 mișcări care contrazic situația, fiecare cu punctele pierdute, de la 10 la 40, și un sfat scurt și amuzant pentru copii de 8 ani, de cel mult 8 cuvinte
+- tip: un sfat scurt despre cum să faci fața, de cel mult 10 cuvinte
+
+Reguli:
+- Gândește-te ce ar face un om obișnuit care joacă scena exagerat, ca la teatru, cu fața spre cameră.
+- Numără doar fața: fără mâini, corp, recuzită sau direcția privirii.
+- Nu pune în „want” mișcări care nu se pot face în același timp, de exemplu eyesWide cu eyesTight, mouthOpen cu lipsPressed sau browsRaised cu browsLowered. Pentru a doua variantă folosește „alternatives”.
+- O mișcare din „want” sau din „alternatives” nu poate apărea în „avoid” la aceeași situație.
+- Fă rețetele cât mai diferite între ele: nu pune „gura deschisă, ochi mari” la toate surprizele. Caută nuanța: rușine, dezgust, vinovăție, panică, dezamăgire, mândrie rănită.
+- Situațiile sunt independente. Nu sări peste niciuna și nu le schimba numărul.
+
+Situațiile:
+1. Un pirat tocmai a călcat pe o piesă LEGO.
+2. Un astronaut și-a dat seama că a uitat ușa navei deschisă.
+3. Un vampir a mușcat dintr-o lămâie crezând că e un măr.
+4. Un vrăjitor și-a transformat barba în roz aprins.
+5. Un ninja a strănutat chiar în mijlocul misiunii secrete.
+6. Un dragon a strănutat și și-a pârlit sprâncenele.
+7. Un detectiv a descoperit că suspectul era propria lui reflexie.
+8. Un bucătar a pus zahăr în supă în loc de sare.
+9. Un rege a observat că poartă coroana cu spatele în față.
+10. O fantomă s-a speriat când s-a văzut în oglindă.
+11. Un robot a trimis din greșeală un emoji cu inimioare șefului.
+12. O sirenă a găsit nisip în coadă după o zi la plajă.
+13. Un supererou și-a prins mantia în ușa liftului.
+14. Un om al cavernelor tocmai a văzut un cuptor cu microunde.
+15. Un explorator și-a dat seama că ține harta invers.
+16. Un om de zăpadă a auzit că vine primăvara mâine.
+17. Un extraterestru a gustat pentru prima oară o murătură.
+18. Un clovn a aflat că și-a uitat nasul roșu acasă.
+19. Un pirat a deschis cufărul și a găsit doar șosete desperecheate.
+20. Un magician a scos din pălărie propriul sandviș mușcat.
+21. Un dinozaur a încercat să facă yoga și a auzit un pocnet.
+22. Un căpitan de submarin a văzut un pește care îl privește urât.
+23. Un spiriduș a gustat prăjitura și a descoperit că era pentru câine.
+24. Un turist a făcut cu mâna unei statui crezând că e ghidul.
+
+Răspunde numai cu un JSON valid, într-un singur bloc de cod, fără alt text: o listă cu 24 de elemente, în ordine. Exemplu de formă (situația din exemplu nu este în joc):
+
+[
+  {
+    "id": 0,
+    "mood": "plictiseală",
+    "want": { "mouthCornersDown": 3, "eyesTight": 2 },
+    "alternatives": [ { "lipsPressed": 3, "browsRaised": 2 } ],
+    "avoid": { "smile": { "points": 25, "tip": "Prea vesel pentru o ședință!" } },
+    "tip": "Lasă fața moale și închide ochii pe jumătate!"
+  }
+]

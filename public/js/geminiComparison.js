@@ -30,7 +30,8 @@ export async function recordComparison({ image, challenge, result }) {
   const entry = {
     date: new Date().toISOString(),
     challenge,
-    gemini: result.score,
+    // Without the judges' half of the score.
+    gemini: result.geminiScore ?? result.score,
     saw: result.detectedExpression,
     expectedMoves: result.expectedMoves,
     seenMoves: result.seenMoves,

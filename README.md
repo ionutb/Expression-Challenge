@@ -49,6 +49,16 @@ Pagina `/proba-grimase.html` încearcă o evaluare a grimasei direct în browser
 
 Acceptă JPEG, PNG și WebP de maximum 5 MB. Serverul rotește după EXIF, redimensionează fără mărire în limita 800×800 și convertește la JPEG calitate 80. Pragul de potrivire este 60.
 
+## Juriul
+
+După fiecare poză, trei jurați dau note până la 10. Gemini întoarce odată cu scorul și cât de puternică e fiecare dintre cele 12 mișcări ale feței, iar serverul le compară cu gustul fiecărui jurat (`server/services/jury.js`). Nu se fac cereri în plus la Gemini.
+
+- Scorul final este jumătate scorul Gemini și jumătate media juriului; de la 95 în sus devine 100. Scorul Gemini rămâne în răspuns ca `geminiScore`.
+- Dacă analiza mișcărilor lipsește, jocul arată doar scorul Gemini, fără juriu.
+- Numele, replicile și desenele provizorii sunt în `public/js/jury.js`.
+- Gusturile vin din `specs/`: răspunsurile mai multor modele la `design/gemini-recipes/prompt.txt`. După o modificare acolo, rulează `node scripts/buildJuryRecipes.js`.
+- În modul mock, mișcările feței sunt simulate, dar notele se calculează la fel ca în jocul real.
+
 ## Cameră web și upload de test
 
 Camera web este activată implicit prin flagul `WEBCAM_INPUT_ENABLED` din `public/js/config.js`. Pentru a testa upload-ul static, deschide aplicația cu `http://localhost:3000/?input=file`. Camera cere permisiune în browser și funcționează pe `localhost` sau într-un context HTTPS. Captura este redusă local la cel mult 1280 px și transmisă prin același contract `File` folosit de adapterul de fișiere.

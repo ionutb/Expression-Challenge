@@ -1,0 +1,194 @@
+[
+  {
+    "id": 1,
+    "mood": "durere exagerată",
+    "want": { "eyesTight": 4, "mouthOpen": 3, "browsLowered": 2 },
+    "alternatives": [ { "lipsPressed": 3, "eyesTight": 4, "mouthCornersDown": 2 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Nu zâmbi pe LEGO!" } },
+    "tip": "Strânge ochii și deschide gura larg!"
+  },
+  {
+    "id": 2,
+    "mood": "panică cosmică",
+    "want": { "eyesWide": 4, "mouthOpen": 4, "browsRaised": 3 },
+    "alternatives": [ { "eyesWide": 4, "lipsPressed": 3, "innerBrowsRaised": 2 } ],
+    "avoid": { "smile": { "points": 35, "tip": "Nu e glumă în spațiu!" } },
+    "tip": "Deschide ochii și gura cât poți!"
+  },
+  {
+    "id": 3,
+    "mood": "dezgust acru",
+    "want": { "lipsPuckered": 4, "eyesTight": 3, "browsLowered": 2 },
+    "alternatives": [ { "mouthCornersDown": 3, "lowerLipUp": 3, "eyesTight": 2 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Lămâia nu e dulce!" } },
+    "tip": "Țuguie buzele și strânge ochii!"
+  },
+  {
+    "id": 4,
+    "mood": "rușine magică",
+    "want": { "lipsPressed": 3, "innerBrowsRaised": 3, "eyesTight": 2 },
+    "alternatives": [ { "mouthCornersDown": 3, "browsRaised": 2, "lipsPressed": 3 } ],
+    "avoid": { "smile": { "points": 25, "tip": "Barba roz nu e cool!" } },
+    "tip": "Strânge buzele și ridică sprâncenele din mijloc!"
+  },
+  {
+    "id": 5,
+    "mood": "panică tăcută",
+    "want": { "eyesWide": 4, "lipsPressed": 3, "browsRaised": 2 },
+    "alternatives": [ { "eyesTight": 3, "lipsPressed": 4, "mouthCornersDown": 2 } ],
+    "avoid": { "mouthOpen": { "points": 35, "tip": "Nu striga, e secret!" } },
+    "tip": "Ochi mari, buze strâns închise!"
+  },
+  {
+    "id": 6,
+    "mood": "durere de foc",
+    "want": { "eyesTight": 4, "mouthOpen": 3, "browsLowered": 3 },
+    "alternatives": [ { "eyesTight": 4, "lipsPressed": 3, "mouthCornersDown": 2 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Sprâncenele ard, nu râde!" } },
+    "tip": "Închide ochii strâns și deschide gura!"
+  },
+  {
+    "id": 7,
+    "mood": "șoc confuz",
+    "want": { "eyesWide": 4, "browsRaised": 3, "mouthOpen": 2 },
+    "alternatives": [ { "eyesWide": 4, "lipsPressed": 3, "innerBrowsRaised": 2 } ],
+    "avoid": { "smile": { "points": 25, "tip": "Tu ești suspectul!" } },
+    "tip": "Ochi foarte largi și sprâncene sus!"
+  },
+  {
+    "id": 8,
+    "mood": "dezgust dulce",
+    "want": { "mouthCornersDown": 4, "lipsPuckered": 3, "browsLowered": 2 },
+    "alternatives": [ { "lowerLipUp": 3, "eyesTight": 2, "mouthCornersDown": 3 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Supa e prea dulce!" } },
+    "tip": "Lasă colțurile gurii în jos!"
+  },
+  {
+    "id": 9,
+    "mood": "rușine regală",
+    "want": { "lipsPressed": 3, "innerBrowsRaised": 3, "eyesTight": 2 },
+    "alternatives": [ { "mouthCornersDown": 3, "browsRaised": 2, "lipsPressed": 3 } ],
+    "avoid": { "smile": { "points": 25, "tip": "Coroana e pe dos!" } },
+    "tip": "Buze strânse, sprâncene ridicate la mijloc!"
+  },
+  {
+    "id": 10,
+    "mood": "frică de sine",
+    "want": { "eyesWide": 4, "mouthOpen": 3, "browsRaised": 3 },
+    "alternatives": [ { "eyesWide": 4, "lipsPressed": 3, "innerBrowsRaised": 2 } ],
+    "avoid": { "smile": { "points": 35, "tip": "Chiar tu te sperii!" } },
+    "tip": "Ochi mari și gura deschisă de spaimă!"
+  },
+  {
+    "id": 11,
+    "mood": "panică digitală",
+    "want": { "eyesWide": 4, "lipsPressed": 3, "browsRaised": 2 },
+    "alternatives": [ { "eyesTight": 3, "mouthOpen": 2, "browsLowered": 2 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Inimi la șef? Oops!" } },
+    "tip": "Ochi largi, buze strâns lipite!"
+  },
+  {
+    "id": 12,
+    "mood": "iritație nisip",
+    "want": { "lipsPressed": 3, "browsLowered": 3, "eyesTight": 2 },
+    "alternatives": [ { "mouthCornersDown": 3, "lowerLipUp": 2, "browsLowered": 3 } ],
+    "avoid": { "smile": { "points": 25, "tip": "Nisipul mănâncă coada!" } },
+    "tip": "Încruntă-te și strânge buzele!"
+  },
+  {
+    "id": 13,
+    "mood": "frustrare eroică",
+    "want": { "browsLowered": 3, "lipsPressed": 3, "eyesTight": 2 },
+    "alternatives": [ { "mouthOpen": 3, "browsLowered": 3, "eyesWide": 2 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Mantia e prinsă!" } },
+    "tip": "Încruntă sprâncenele și strânge buzele!"
+  },
+  {
+    "id": 14,
+    "mood": "șoc primitiv",
+    "want": { "eyesWide": 4, "mouthOpen": 4, "browsRaised": 3 },
+    "alternatives": [ { "eyesWide": 4, "lipsPuckered": 2, "browsRaised": 3 } ],
+    "avoid": { "smile": { "points": 25, "tip": "Ce e cutia aia?" } },
+    "tip": "Deschide ochii și gura de mirare!"
+  },
+  {
+    "id": 15,
+    "mood": "rușine explorator",
+    "want": { "lipsPressed": 3, "innerBrowsRaised": 3, "mouthCornersDown": 2 },
+    "alternatives": [ { "eyesTight": 2, "lipsPressed": 3, "browsRaised": 2 } ],
+    "avoid": { "smile": { "points": 25, "tip": "Harta e invers!" } },
+    "tip": "Strânge buzele și ridică sprâncenele mijloc!"
+  },
+  {
+    "id": 16,
+    "mood": "panică topire",
+    "want": { "eyesWide": 4, "mouthOpen": 3, "browsRaised": 3 },
+    "alternatives": [ { "eyesWide": 4, "lipsPressed": 3, "innerBrowsRaised": 2 } ],
+    "avoid": { "smile": { "points": 35, "tip": "Primăvara te topește!" } },
+    "tip": "Ochi mari și gura deschisă de frică!"
+  },
+  {
+    "id": 17,
+    "mood": "dezgust extraterestru",
+    "want": { "lipsPuckered": 4, "eyesTight": 3, "browsLowered": 2 },
+    "alternatives": [ { "mouthCornersDown": 3, "lowerLipUp": 3, "eyesTight": 2 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Murătura e acră!" } },
+    "tip": "Țuguie buzele și strânge ochii!"
+  },
+  {
+    "id": 18,
+    "mood": "dezamăgire comică",
+    "want": { "mouthCornersDown": 4, "innerBrowsRaised": 3, "lipsPressed": 2 },
+    "alternatives": [ { "eyesTight": 2, "mouthCornersDown": 3, "browsRaised": 2 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Nasul e acasă!" } },
+    "tip": "Lasă colțurile gurii în jos!"
+  },
+  {
+    "id": 19,
+    "mood": "dezamăgire de comoară",
+    "want": { "mouthCornersDown": 4, "browsLowered": 3, "lipsPressed": 2 },
+    "alternatives": [ { "eyesTight": 2, "mouthCornersDown": 3, "innerBrowsRaised": 2 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Doar șosete? Bah!" } },
+    "tip": "Trage colțurile gurii în jos!"
+  },
+  {
+    "id": 20,
+    "mood": "rușine magică",
+    "want": { "lipsPressed": 3, "innerBrowsRaised": 3, "eyesTight": 2 },
+    "alternatives": [ { "mouthCornersDown": 3, "browsRaised": 2, "lipsPressed": 3 } ],
+    "avoid": { "smile": { "points": 25, "tip": "Sandvișul e al tău!" } },
+    "tip": "Strânge buzele, sprâncene ridicate la mijloc!"
+  },
+  {
+    "id": 21,
+    "mood": "durere de spate",
+    "want": { "eyesTight": 4, "mouthOpen": 3, "browsLowered": 3 },
+    "alternatives": [ { "lipsPressed": 3, "eyesTight": 4, "mouthCornersDown": 2 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Pocnetul nu e bun!" } },
+    "tip": "Strânge ochii și deschide gura de durere!"
+  },
+  {
+    "id": 22,
+    "mood": "jenă subacvatică",
+    "want": { "eyesWide": 3, "lipsPressed": 3, "browsRaised": 2 },
+    "alternatives": [ { "mouthCornersDown": 3, "eyesTight": 2, "lipsPressed": 3 } ],
+    "avoid": { "smile": { "points": 25, "tip": "Peștele te judecă!" } },
+    "tip": "Ochi mari și buze strâns închise!"
+  },
+  {
+    "id": 23,
+    "mood": "dezgust animal",
+    "want": { "lipsPuckered": 4, "eyesTight": 3, "mouthCornersDown": 2 },
+    "alternatives": [ { "lowerLipUp": 3, "browsLowered": 2, "eyesTight": 3 } ],
+    "avoid": { "smile": { "points": 30, "tip": "Prăjitura e de câine!" } },
+    "tip": "Țuguie buzele și strânge ochii!"
+  },
+  {
+    "id": 24,
+    "mood": "rușine turistică",
+    "want": { "lipsPressed": 3, "innerBrowsRaised": 3, "eyesTight": 2 },
+    "alternatives": [ { "mouthCornersDown": 3, "browsRaised": 2, "lipsPressed": 3 } ],
+    "avoid": { "smile": { "points": 25, "tip": "E piatră, nu ghid!" } },
+    "tip": "Strânge buzele și ridică sprâncenele mijloc!"
+  }
+]
