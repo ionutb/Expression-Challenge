@@ -6,3 +6,10 @@ Project: https://github.com/google-ai-edge/mediapipe
 License: Apache License 2.0
 
 The browser package @mediapipe/tasks-vision is also distributed under the Apache License 2.0.
+
+MediaPipe Face Landmarker model
+
+Model file: face_landmarker.task
+Source: https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+Project: https://github.com/google-ai-edge/mediapipe
+License: Apache License 2.0

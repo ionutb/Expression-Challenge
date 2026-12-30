@@ -13,11 +13,15 @@ Cheia Gemini se configurează numai în `.env` pe server. Nu o introduce în fi�
 
 În modul webcam, MediaPipe Hand Landmarker pornește implicit în browser. Când detectează palma deschisă ridicată, afișează o numărătoare vizibilă de 3 secunde și capturează fotografia; comutatorul de pe ecran poate opri detecția, iar butonul manual face poza imediat. Fișierul video nu este trimis pentru detecție, iar fotografia capturată se transmite numai când jucătorul apasă evaluarea. Biblioteca MediaPipe este servită din pachetul instalat de npm, iar modelul din `public/models/hand_landmarker.task`.
 
-Local, `MOCK_AI=true` returnează imediat un scor aleatoriu. În ecranul rundei, tastele `1`–`5` forțează categoria low, moderate, high, very high sau perfect înainte de evaluare. În producție (`NODE_ENV=production`), serverul folosește întotdeauna Gemini, chiar dacă `MOCK_AI` lipsește sau este setat accidental la `true`.
+Local, `MOCK_AI=true` returnează imediat un scor aleatoriu. În ecranul rundei, tastele `1`–`5` forțează categoria low, moderate, high, very high sau perfect înainte de evaluare. În producție (`NODE_ENV=production`), serverul folosește întotdeauna Gemini, chiar dacă `MOCK_AI` lipsește sau este setat accidental la `true`. Modul mock blochează și sinteza vocală a poreclelor personalizate: jocul sare peste nume și redă direct provocarea.
 
 ### Deploy pe Render
 
 În **Dashboard → serviciul web → Environment**, adaugă `GEMINI_API_KEY` cu cheia din Google AI Studio. Poți seta și `MOCK_AI=false` explicit. Render setează `NODE_ENV=production`; în acest mod evaluările nu sunt mock-uite. După salvarea variabilelor, Render redeployează serviciul. Nu adăuga cheia în GitHub sau în codul din `public/`.
+
+### Calibrarea evaluării pe dispozitiv
+
+Pagina `/proba-grimase.html` încearcă o evaluare a grimasei direct în browser, fără Gemini. Când jocul primește un scor real de la Gemini, browserul analizează în fundal aceeași poză și salvează local comparația (`public/js/geminiComparison.js`): scorul, mișcările feței cerute și văzute de Gemini și cele măsurate de MediaPipe. Nu salvează poze sau porecle. Comparațiile se văd și se copiază din aceeași pagină; scorurile mock nu se înregistrează.
 
 ## Contracte și module
 
@@ -59,3 +63,7 @@ HTTPS_KEY_FILE=certs/localhost-key.pem
 ```
 
 Repornește serverul și deschide `https://localhost:3000`. Calea certificatului și a cheii sunt relative la directorul proiectului. Nu comite cheia privată; directorul `certs/` este ignorat de Git. Pentru găzduire publică, folosește TLS-ul oferit de platforma de hosting și păstrează certificatul privat în secret managerul ei.
+
+## Imagini
+
+Ilustrațiile se pregătesc cu `node scripts/prepareArtwork.js <folder>`, care le micșorează și le salvează ca WebP în `public/images/`. Fiecare provocare folosește automat `public/images/challenges/challenge-NN.webp`, în ordinea din `public/js/challenges.js`; dacă imaginea lipsește, jocul afișează un înlocuitor.

@@ -1,4 +1,5 @@
 import { Router, json } from 'express';
+import { isMockAIEnabled } from '../services/aiService.js';
 import { getCachedPlayerNameAudio, synthesizePlayerName } from '../services/ttsService.js';
 
 const router = Router();
@@ -38,6 +39,10 @@ router.post('/narration/name', json({ limit: '2kb' }), async (req, res) => {
   const name = typeof req.body?.name === 'string' ? req.body.name.trim().replace(/\s+/g, ' ') : '';
   if (!name || name.length > 50 || /[\u0000-\u001f\u007f]/u.test(name)) {
     return res.status(400).json({ success: false, error: { message: 'Porecla trebuie să conțină între 1 și 50 de caractere.' } });
+  }
+  // Mock mode must never reach the paid TTS API; the client skips the name and plays the challenge.
+  if (isMockAIEnabled()) {
+    return res.status(503).json({ success: false, error: { message: 'Sinteza numelui este dezactivată în modul mock.' } });
   }
   const cachedAudio = getCachedPlayerNameAudio(name);
   if (!cachedAudio && !allowSynthesis(req.ip || req.socket.remoteAddress || 'unknown')) {

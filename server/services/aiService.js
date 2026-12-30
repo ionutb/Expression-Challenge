@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { analysisProperties, analysisPrompt, withCleanAnalysis } from './faceAnalysis.js';
 
 const schema = {
   type: 'OBJECT',
@@ -6,9 +7,12 @@ const schema = {
     faceDetected: { type: 'BOOLEAN' },
     detectedExpression: { type: 'STRING' },
     score: { type: 'INTEGER', minimum: 0, maximum: 100 },
-    feedback: { type: 'STRING' }
+    feedback: { type: 'STRING' },
+    ...analysisProperties
   },
-  required: ['faceDetected', 'detectedExpression', 'score', 'feedback']
+  required: ['faceDetected', 'detectedExpression', 'score', 'feedback', 'expectedMoves', 'seenMoves'],
+  // The score comes before the analysis, so asking for the analysis should not change it much.
+  propertyOrdering: ['faceDetected', 'detectedExpression', 'score', 'feedback', 'expectedMoves', 'seenMoves']
 };
 
 let client;
@@ -71,7 +75,7 @@ export async function evaluateExpression({ image, targetExpression, language = '
   client ||= new GoogleGenAI({ apiKey: key });
   const primaryModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
-  const prompt = `Fotografia este pentru o provocare comică: „${targetExpression}”. Evaluează cât de bine transmite fața reacția amuzantă la acest scenariu, nu cât de fidel este ilustrat personajul. Judecă doar expresia feței; nu cere costum, obiecte sau recuzită. Răspunde în limba ${language}. Detectează dacă există o față clar vizibilă. Dacă nu există, setează faceDetected=false și oferă feedback politicos. Dacă există, estimează potrivirea expresiei cu reacția sugerată (0-100), descrie emoția observată pe scurt și dă feedback constructiv de maximum două propoziții. Nu deduce identitatea sau alte atribute personale.`;
+  const prompt = `Fotografia este pentru o provocare comică: „${targetExpression}”. Evaluează cât de bine transmite fața reacția amuzantă la acest scenariu, nu cât de fidel este ilustrat personajul. Judecă doar expresia feței; nu cere costum, obiecte sau recuzită. Răspunde în limba ${language}. Detectează dacă există o față clar vizibilă. Dacă nu există, setează faceDetected=false și oferă feedback politicos. Dacă există, estimează potrivirea expresiei cu reacția sugerată (0-100), descrie emoția observată pe scurt și dă feedback constructiv de maximum două propoziții. Nu deduce identitatea sau alte atribute personale. ${analysisPrompt}`;
   const base64Image = image.slice(image.indexOf(',') + 1);
   let response;
   try {
@@ -87,5 +91,5 @@ export async function evaluateExpression({ image, targetExpression, language = '
   if (typeof result.faceDetected !== 'boolean' || typeof result.detectedExpression !== 'string' || !Number.isInteger(result.score) || result.score < 0 || result.score > 100 || typeof result.feedback !== 'string') {
     throw new Error('AI response did not match the expected schema');
   }
-  return result;
+  return withCleanAnalysis(result);
 }
