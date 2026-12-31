@@ -5,6 +5,7 @@ import { WebcamInputAdapter } from './inputAdapters/WebcamInputAdapter.js';
 import { INPUT_MODE } from './config.js';
 import { connectPhone, isPhoneApp } from './phone.js';
 import { checkFamilyCode, evaluateImage, getRuntimeConfig } from './apiClient.js';
+import { measureMoves } from './faceDetector.js';
 import { hasFamilyCode, isFamilyCodeError, saveFamilyCode, savedFamilyCode } from './familyCode.js';
 
 // Runs after the result is on screen. Only for real Gemini scores, and never in the way of the game.
@@ -29,7 +30,8 @@ renderer = new UIRenderer(engine, adapter,
     const snapshot = engine.getSnapshot();
     renderer.render(snapshot);
     try {
-      const result = await evaluateImage({ image: file, targetExpression: snapshot.target, language: 'ro', mockScoreTier: renderer.mockScoreTier });
+      const moves = await measureMoves(file);
+      const result = await evaluateImage({ image: file, targetExpression: snapshot.target, language: 'ro', moves, mockScoreTier: renderer.mockScoreTier });
       engine.submitResult(result);
       compareInBackground({ image: file, challenge: snapshot.target, result });
     }

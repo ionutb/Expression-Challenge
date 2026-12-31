@@ -6,8 +6,8 @@ export const mobile = path.resolve(import.meta.dirname, '..');
 const root = path.resolve(mobile, '..');
 const www = path.join(mobile, 'www');
 
-// Calibration pages and the face model they need stay on the web.
-const WEB_ONLY = new Set(['proba-grimase.html', 'provocari.html', 'css/face-trial.css', 'js/faceTrial.js', 'js/geminiComparison.js', 'js/faceDetector.js', 'js/faceScoring.js', 'js/faceMoves.js', 'models/face_landmarker.task']);
+// Calibration pages stay on the web.
+const WEB_ONLY = new Set(['proba-grimase.html', 'provocari.html', 'css/face-trial.css', 'js/faceTrial.js', 'js/geminiComparison.js', 'js/faceScoring.js']);
 
 // Google Fonts need internet, so the app carries the two fonts itself.
 function bundleFonts() {

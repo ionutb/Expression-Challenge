@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { processImage } from '../services/imageProcessor.js';
+import { cleanMoves } from '../services/faceAnalysis.js';
 import { evaluateExpression, isMockAIEnabled } from '../services/aiService.js';
 import { isFamilyCodeRequired, requireFamilyCode } from '../services/familyAccess.js';
 import { clientKey, createDailyBudget, createRateLimiter } from '../services/rateLimiter.js';
@@ -12,7 +13,7 @@ const perMinute = createRateLimiter({ limit: 15, windowMs: 60_000 });
 const perDay = createDailyBudget(Number(process.env.EVALUATE_DAILY_LIMIT) || 300);
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 3 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 4 },
   fileFilter: (_req, file, done) => accepted.has(file.mimetype)
     ? done(null, true)
     : done(Object.assign(new Error('Format de imagine neacceptat.'), { code: 'UNSUPPORTED_MEDIA_TYPE' }))
@@ -30,6 +31,10 @@ function limitPerMinute(req, res, next) {
   return res.status(429).json({ success: false, error: { code: 'TOO_MANY_REQUESTS', message: 'Prea multe poze într-un minut. Așteaptă puțin și încearcă din nou.' } });
 }
 
+function readMoves(text) {
+  try { return cleanMoves(JSON.parse(text)); } catch { return null; }
+}
+
 router.post('/evaluate', requireFamilyCode, limitPerMinute, upload.single('image'), async (req, res) => {
   const targetExpression = typeof req.body.targetExpression === 'string' ? req.body.targetExpression.trim() : '';
   const language = typeof req.body.language === 'string' && req.body.language.trim() ? req.body.language.trim() : 'ro';
@@ -42,7 +47,7 @@ router.post('/evaluate', requireFamilyCode, limitPerMinute, upload.single('image
       return res.status(429).json({ success: false, error: { code: 'DAILY_LIMIT', message: 'S-au terminat evaluările pentru azi. Ne jucăm din nou mâine!' } });
     }
     const mockScoreTier = typeof req.body.mockScoreTier === 'string' ? req.body.mockScoreTier : undefined;
-    const result = await evaluateExpression({ image, targetExpression, language, mockScoreTier });
+    const result = await evaluateExpression({ image, targetExpression, language, moves: readMoves(req.body.moves), mockScoreTier });
     if (!result.faceDetected) {
       return res.status(422).json({ success: false, error: { code: 'NO_FACE_DETECTED', message: result.feedback || 'Nu am putut detecta o față în imagine.' } });
     }

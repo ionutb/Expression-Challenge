@@ -31,6 +31,9 @@ const JUDGES = Object.freeze({
   }
 });
 
+// Gemini's own score and comment. The server counts it as half of the total.
+const PRESIDENT = Object.freeze({ id: 'president', name: 'Președintele juriului', standIn: '🎩' });
+
 const HINTS = Object.freeze({
   more: {
     mouthOpen: 'Deschide gura mai mare',
@@ -64,12 +67,14 @@ const HINTS = Object.freeze({
 
 const pick = lines => lines[Math.floor(Math.random() * lines.length)];
 
-/** Adds the name, picture and line of each judge to the grades sent by the server. */
-export function introduceJury(grades = []) {
-  return grades.filter(({ id }) => JUDGES[id]).map(({ id, grade, hint }) => {
+/** Adds the name, picture and line of each judge to the grades sent by the server. The president comes last. */
+export function introduceJury({ jury = [], geminiScore, feedback }) {
+  const judges = (jury || []).filter(({ id }) => JUDGES[id]).map(({ id, grade, hint }) => {
     const judge = JUDGES[id];
     const tip = HINTS[hint?.kind]?.[hint.move];
     const line = grade >= 9 ? pick(judge.great) : grade < 7 && tip ? judge.hint(tip) : pick(judge.good);
     return { id, name: judge.name, standIn: judge.standIn, grade, line };
   });
+  if (!judges.length || !Number.isInteger(geminiScore)) return judges;
+  return [...judges, { ...PRESIDENT, grade: Math.max(1, Math.round(geminiScore / 10)), line: feedback || 'Am văzut, am notat!' }];
 }

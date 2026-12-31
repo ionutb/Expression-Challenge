@@ -183,7 +183,7 @@ const strongest = moves => Object.entries(moves || {})
 function renderComparisons() {
   const rows = getComparisons().map(item => {
     const known = RECIPES.find(other => other.challenge === item.challenge);
-    return { ...item, local: known && item.shapes ? scoreFace(item.shapes, known).score : null };
+    return { ...item, local: item.jury ?? (known && item.shapes ? scoreFace(item.shapes, known).score : null) };
   });
   const scored = rows.filter(item => item.local !== null);
   const gap = scored.reduce((sum, item) => sum + Math.abs(item.local - item.gemini), 0) / scored.length;

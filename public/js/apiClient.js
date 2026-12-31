@@ -27,11 +27,12 @@ export async function checkFamilyCode(code) {
   saveFamilyCode(clean);
 }
 
-export async function evaluateImage({ image, targetExpression, language = 'ro', mockScoreTier }) {
+export async function evaluateImage({ image, targetExpression, language = 'ro', moves, mockScoreTier }) {
   const form = new FormData();
   form.append('image', image, image.name || 'expression.jpg');
   form.append('targetExpression', targetExpression);
   form.append('language', language);
+  if (moves) form.append('moves', JSON.stringify(moves));
   if (mockScoreTier) form.append('mockScoreTier', mockScoreTier);
   let response;
   try { response = await fetch(`${SERVER_URL}/api/evaluate`, { method: 'POST', headers: familyHeaders(), body: form }); }

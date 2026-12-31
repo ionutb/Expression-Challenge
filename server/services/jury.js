@@ -1,5 +1,5 @@
-// Four judges, each with their own taste, grade the face movements that Gemini saw in the photo.
-// No extra AI call: the movements come with the score.
+// Four judges, each with their own taste, grade the face movements measured in the photo.
+// Gemini, which sees the whole photo, is the president of the jury: half of the score is theirs.
 import fs from 'node:fs';
 import { EXPRESSIONS } from '../../public/js/challenges.js';
 
@@ -62,16 +62,30 @@ export function askJury(targetExpression, moves) {
   });
 }
 
-/** Half from Gemini, which sees the whole face, and half from the judges. */
-export function finalScore(geminiScore, jury) {
-  const average = jury.reduce((sum, { grade: value }) => sum + value, 0) / jury.length;
-  const score = Math.round((geminiScore + average * 10) / 2);
+/** Half from the president and half from the judges, or only the judges when the president gave no score. */
+export function finalScore(presidentScore, jury) {
+  const average = jury.reduce((sum, { grade: value }) => sum + value, 0) / jury.length * 10;
+  const score = Math.round(Number.isInteger(presidentScore) ? (presidentScore + average) / 2 : average);
   return score >= PERFECT_FROM ? 100 : score;
 }
 
-export function withJury(result, targetExpression) {
-  const jury = result.faceDetected ? askJury(targetExpression, result.seenMoves) : null;
-  return jury ? { ...result, geminiScore: result.score, score: finalScore(result.score, jury), jury } : result;
+/**
+ * The judges grade what the player's device measured. What Gemini saw is used only when the device
+ * found no face or could not measure it.
+ * @param result Gemini's answer, or null when it did not answer
+ */
+export function withJury(result, targetExpression, deviceMoves = null) {
+  const jury = askJury(targetExpression, deviceMoves || (result?.faceDetected ? result.seenMoves : null));
+  if (!jury) return result;
+  const geminiScore = result?.faceDetected ? result.score : null;
+  return {
+    ...result,
+    faceDetected: true,
+    geminiScore,
+    score: finalScore(geminiScore, jury),
+    jury,
+    measuredBy: deviceMoves ? 'device' : 'gemini'
+  };
 }
 
 /** One of the faces the judges want, for simulated photos. */

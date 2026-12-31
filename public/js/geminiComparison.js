@@ -1,6 +1,6 @@
-// Collects data to tune the on-device scoring: for each photo scored by the real Gemini, the face
-// movements read on this device. Stays in this browser, without photos or player names.
-import { readFace, compactShapes } from './faceDetector.js';
+// Collects data to check the judges: for each photo, their average next to the score from the real Gemini,
+// and the face movements read on this device. Stays in this browser, without photos or player names.
+import { readPhoto, compactShapes } from './faceDetector.js';
 
 const STORAGE_KEY = 'expression-challenge-gemini-comparisons';
 const MAX_ENTRIES = 300;
@@ -16,22 +16,15 @@ export function getComparisons() {
 
 export function clearComparisons() { localStorage.removeItem(STORAGE_KEY); }
 
-/** The local score is not stored: it is computed when shown, so new recipes apply to old data too. */
 export async function recordComparison({ image, challenge, result }) {
-  if (result.mocked) return;
-  const bitmap = await createImageBitmap(image);
-  const canvas = document.createElement('canvas');
-  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const shapes = await readFace(canvas);
+  if (result.mocked || !Number.isInteger(result.geminiScore)) return;
+  const shapes = await readPhoto(image);
   const entry = {
     date: new Date().toISOString(),
     challenge,
-    // Without the judges' half of the score.
-    gemini: result.geminiScore ?? result.score,
+    gemini: result.geminiScore,
+    // Only when the judges did not have to use Gemini's own measurements.
+    jury: result.measuredBy === 'device' ? Math.round(result.jury.reduce((sum, { grade }) => sum + grade, 0) / result.jury.length * 10) : undefined,
     saw: result.detectedExpression,
     expectedMoves: result.expectedMoves,
     seenMoves: result.seenMoves,

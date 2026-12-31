@@ -43,7 +43,14 @@ function mockFace(targetExpression) {
   };
 }
 
-function mockEvaluation(targetExpression, mockScoreTier) {
+function mockEvaluation(targetExpression, mockScoreTier, moves) {
+  // With a measured face the judges' grades are real. Only the president is simulated, close to them.
+  const alone = moves && !mockScoreTier ? withJury(null, targetExpression, moves) : null;
+  if (alone) {
+    const score = Math.round(Math.min(100, Math.max(0, alone.score + (Math.random() - 0.5) * 30)));
+    const feedback = 'Nota mea e simulată, dar jurații ți-au notat grimasa adevărată.';
+    return { ...withJury({ faceDetected: true, score, feedback }, targetExpression, moves), targetExpression, detectedExpression: targetExpression, mocked: true };
+  }
   const [minimum, maximum] = MOCK_SCORE_RANGES[mockScoreTier] || [0, 100];
   // The judges grade simulated faces the same way as real ones, so try until the total fits the range.
   let result;
@@ -87,14 +94,29 @@ async function generate(model, prompt, base64Image) {
   });
 }
 
-export async function evaluateExpression({ image, targetExpression, language = 'ro', mockScoreTier }) {
-  if (isMockAIEnabled()) return mockEvaluation(targetExpression, mockScoreTier);
+/** @param moves the face movements measured on the player's device, or null */
+export async function evaluateExpression({ image, targetExpression, language = 'ro', moves = null, mockScoreTier }) {
+  if (isMockAIEnabled()) return mockEvaluation(targetExpression, mockScoreTier, moves);
+  let result;
+  try {
+    result = await askGemini({ image, targetExpression, language });
+  } catch (error) {
+    // The judges can go on without their president.
+    const judged = withJury(null, targetExpression, moves);
+    if (!judged) throw error;
+    console.warn('Gemini did not answer; the judges graded alone:', error.message);
+    return { ...judged, detectedExpression: '', feedback: '' };
+  }
+  return withJury(result, targetExpression, moves);
+}
+
+async function askGemini({ image, targetExpression, language }) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY is not configured');
   client ||= new GoogleGenAI({ apiKey: key });
   const primaryModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
-  const prompt = `Fotografia este pentru o provocare comică: „${targetExpression}”. Evaluează cât de bine transmite fața reacția amuzantă la acest scenariu, nu cât de fidel este ilustrat personajul. Judecă doar expresia feței; nu cere costum, obiecte sau recuzită. Răspunde în limba ${language}. Detectează dacă există o față clar vizibilă. Dacă nu există, setează faceDetected=false și oferă feedback politicos. Dacă există, estimează potrivirea expresiei cu reacția sugerată (0-100), descrie emoția observată pe scurt și dă feedback constructiv de maximum două propoziții. Nu deduce identitatea sau alte atribute personale. ${analysisPrompt}`;
+  const prompt = `Fotografia este pentru o provocare comică: „${targetExpression}”. Evaluează cât de bine transmite fața reacția amuzantă la acest scenariu, nu cât de fidel este ilustrat personajul. Judecă doar expresia feței; nu cere costum, obiecte sau recuzită. Răspunde în limba ${language}. Detectează dacă există o față clar vizibilă. Dacă nu există, setează faceDetected=false și oferă feedback politicos. Dacă există, estimează potrivirea expresiei cu reacția sugerată (0-100), descrie emoția observată pe scurt și dă feedback constructiv într-o singură propoziție scurtă, de cel mult 12 cuvinte. Nu deduce identitatea sau alte atribute personale. ${analysisPrompt}`;
   const base64Image = image.slice(image.indexOf(',') + 1);
   let response;
   try {
@@ -110,5 +132,5 @@ export async function evaluateExpression({ image, targetExpression, language = '
   if (typeof result.faceDetected !== 'boolean' || typeof result.detectedExpression !== 'string' || !Number.isInteger(result.score) || result.score < 0 || result.score > 100 || typeof result.feedback !== 'string') {
     throw new Error('AI response did not match the expected schema');
   }
-  return withJury(withCleanAnalysis(result), targetExpression);
+  return withCleanAnalysis(result);
 }
